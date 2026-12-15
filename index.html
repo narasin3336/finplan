@@ -403,6 +403,9 @@ function viewPlan() {
   const final = ps[ps.length - 1];
   const finalRow = rows[rows.length - 1];
   const reach = t => rows.find(r => r.reserve >= t);
+  // ยอดสะสมจริง ณ ตอนนี้ = สิ้นเดือนก่อนหน้าเดือนปัจจุบัน
+  const past = rows.filter(r => r.ym < nm);
+  const curReserve = past.length ? past[past.length - 1].reserve : state.settings.startReserve;
   const summary = ps.map(p => {
     const inPhase = rows.filter(r => r.phase.id === p.id);
     const end = inPhase.length ? inPhase[inPhase.length - 1] : null;
@@ -412,7 +415,8 @@ function viewPlan() {
       <div class="muted">${fmtMonth(p.from)} – ${p.to ? fmtMonth(p.to) : 'จนถึงเป้าหมาย'} · สำรอง ${p.reservePct}% : ลงทุน ${100 - p.reservePct}%</div>
       <div class="row"><span>เป้าหมายเงินสำรอง</span><b>${baht(p.target)}</b></div>
       <div class="row"><span>สะสมสิ้นระยะ</span><b>${end ? baht(end.reserve) : '-'}</b></div>
-      <div class="bar thin"><i style="width:${end ? pct(end.reserve, p.target) : 0}%"></i></div>
+      <div class="row"><span>ตอนนี้</span><b>${baht(curReserve)} (${Math.round(pct(curReserve, p.target))}%)</b></div>
+      <div class="bar thin"><i style="width:${pct(curReserve, p.target)}%"></i></div>
       <div>${hit ? `<span class="tag ok">🎯 ถึงเป้าหมายประมาณ ${fmtMonth(hit.ym)}</span>` : '<span class="tag">ยังไม่ถึงเป้าหมายในแผน</span>'}</div>
     </div>`;
   }).join('');
@@ -452,7 +456,8 @@ function viewPlan() {
   <div class="card">
     <div class="muted">เงินสำรองปลายแผน (${fmtMonth(finalRow.ym)})</div>
     <div class="big">${baht(finalRow.reserve)}</div>
-    <div class="bar"><i style="width:${pct(finalRow.reserve, final.target)}%"></i></div>
+    <div class="row"><span>ตอนนี้</span><b>${baht(curReserve)} (${Math.round(pct(curReserve, final.target))}% ของเป้า)</b></div>
+    <div class="bar"><i style="width:${pct(curReserve, final.target)}%"></i></div>
     <div class="muted">เป้าหมายสุดท้าย ${baht(final.target)} · เริ่มต้น ${baht(state.settings.startReserve)}</div>
   </div>
   ${summary}
