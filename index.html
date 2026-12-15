@@ -153,6 +153,11 @@ const MFULL = ['มกราคม','กุมภาพันธ์','มีน�
 const MRE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const fmt = n => { n = r2(+n || 0); return n.toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2}); };
 const baht = n => fmt(n) + ' ฿';
+const reserveSplit = amount => {
+  if (amount < 0) return 'เดือนนี้ไม่มีเงินเข้าเงินสำรอง';
+  const bil = r2(amount * 0.7);
+  return `แบ่งเงินสำรองเดือนนี้: BIL 70% ${baht(bil)} · บัญชีไทย 30% ${baht(r2(amount - bil))}`;
+};
 const fmtMonth = ym => { const [y, m] = ym.split('-').map(Number); return MN[m - 1] + ' ' + y; };
 const fmtMonthFull = ym => { const [y, m] = ym.split('-').map(Number); return MFULL[m - 1] + ' ' + y; };
 const addMonths = (ym, n) => { let [y, m] = ym.split('-').map(Number); const t = y * 12 + (m - 1) + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); };
@@ -375,7 +380,7 @@ function viewChecklist() {
     <hr style="border:0;border-top:1px solid var(--line)">
     <div class="muted">${esc(st.phase.name)} · สำรอง ${st.phase.reservePct}% : ลงทุน ${100 - st.phase.reservePct}%</div>
     <div class="row"><span>🛡️ เข้าเงินสำรอง</span><b>${baht(st.reserveAdd)}</b></div>
-    <div class="muted">(เงินสำรอง: BIL 70% · เงินสดในบัญชีไทย 30%)</div>
+    <div class="muted">(${reserveSplit(st.reserveAdd)})</div>
     <div class="row"><span>📈 ฝั่งลงทุน</span><b>${baht(st.invest)}</b></div>
     <div class="muted">(เงินลงทุนเก็บที่ SGOV เป็นหลัก)</div>
     <div class="row"><span style="padding-left:18px" class="muted">└ บัญชีเล่นสั้น</span><b>${baht(st.short)}</b></div>
@@ -429,7 +434,7 @@ function viewPlan() {
     rows.forEach(r => {
       if (r.phase.id !== last) { last = r.phase.id; trs += `<tr class="phase"><td colspan="6">${esc(r.phase.name)} (${r.phase.reservePct}:${100 - r.phase.reservePct})</td></tr>`; }
       trs += `<tr class="${r.ym === nm ? 'now' : ''}"><td>${fmtMonth(r.ym)}</td><td>${fmt(r.total)}</td>
-        <td class="${r.savings < 0 ? 'bad' : ''}">${fmt(r.savings)}</td><td>${fmt(r.reserveAdd)}</td>
+        <td class="${r.savings < 0 ? 'bad' : ''}">${fmt(r.savings)}</td><td>${fmt(r.reserveAdd)}<small>${reserveSplit(r.reserveAdd)}</small></td>
         <td>${fmt(r.invest)}<small>สั้น ${fmt(r.short)} · หลัก ${fmt(r.main)}</small></td><td><b>${fmt(r.reserve)}</b></td></tr>`;
     });
     body = `<div class="tablewrap" tabindex="0" aria-label="ตารางแผนการเงิน เลื่อนซ้ายขวาได้"><table>
@@ -445,6 +450,7 @@ function viewPlan() {
         <div class="row"><span class="muted">รายจ่ายและกันสำรอง</span><b>${baht(r.total)}</b></div>
         <div class="row"><span class="muted">ออม/ลงทุนสุทธิ</span><b class="${r.savings < 0 ? 'bad' : ''}">${baht(r.savings)}</b></div>
         <div class="row"><span>🛡️ เข้าเงินสำรอง (${r.phase.reservePct}%)</span><b>${baht(r.reserveAdd)}</b></div>
+        <div class="muted">(${reserveSplit(r.reserveAdd)})</div>
         <div class="row"><span>📈 ฝั่งลงทุน (${100 - r.phase.reservePct}%)</span><b>${baht(r.invest)}</b></div>
         <div class="row"><span class="muted" style="padding-left:18px">└ เล่นสั้น ${fmt(r.short)} · พอร์ตหลัก ${fmt(r.main)}</span></div>
         <div class="row"><span>เงินสำรองสะสม</span><b>${baht(r.reserve)}</b></div>
