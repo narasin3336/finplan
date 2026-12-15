@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="แผนการเงิน">
+<title>แผนการเงินส่วนบุคคล</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f3f5fa;--card:#fff;--text:#1c2333;--muted:#68728a;--line:#e3e7ef;
+  --primary:#2f6fed;--primary-soft:#e6eefd;--ok:#14a05a;--ok-soft:#e2f5ea;
+  --warn:#d98a06;--danger:#d93a3a;--danger-soft:#fdeaea;--r:16px;
+  --shadow:0 1px 3px rgba(20,30,60,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#10141d;--card:#1a2030;--text:#eaeef8;--muted:#9aa5bf;--line:#2a3247;
+    --primary:#6b9bff;--primary-soft:#22305a;--ok:#3ec27f;--ok-soft:#173526;
+    --warn:#f0b13a;--danger:#ff6b6b;--danger-soft:#3a1d1f;--shadow:none}
+  .btn,.icon.add,.chip.on,.seg button.on{color:#0b1020}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
+  font:16px/1.5 "Noto Sans Thai","Leelawadee UI","Sarabun",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+input,select{font-size:16px;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);
+  border-radius:12px;background:var(--card);color:var(--text)}
+h1,h2,h3{margin:0}
+.app{max-width:640px;margin:0 auto;padding:12px 12px calc(88px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px}
+.top h1{font-size:20px}
+.top small{color:var(--muted)}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.card h2{font-size:17px;margin-bottom:8px}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.row b{font-variant-numeric:tabular-nums}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--danger)}.warn{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;
+  border-radius:12px;background:var(--primary);color:#fff;font-weight:600;text-align:center}
+.btn.sec{background:var(--primary-soft);color:var(--primary)}
+.btn.line{background:transparent;border:1px solid var(--line);color:var(--text)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.full{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-row>*{flex:1 1 140px}
+.file-btn{position:relative;overflow:hidden}
+.file-btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+
+/* month bar */
+.monthbar{display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.monthbar select{flex:1;font-weight:600;text-align:center;text-align-last:center}
+.icon{width:44px;min-width:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:20px;line-height:1}
+.icon.add{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+/* progress */
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--ok));border-radius:99px;transition:width .25s}
+.bar.thin{height:8px;margin:6px 0}
+.chips{display:flex;gap:6px;margin:4px 0 10px}
+.chip{flex:1;min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
+.chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-weight:600}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+
+/* checklist */
+.item{display:flex;align-items:stretch;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+.item .chk{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;min-height:60px;text-align:left}
+.box{flex:0 0 32px;width:32px;height:32px;border-radius:10px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;color:transparent;font-weight:800;font-size:18px}
+.item.paid .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.item .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.item .txt b{font-weight:600;overflow-wrap:anywhere}
+.item .txt small{color:var(--muted);font-size:12px}
+.item.paid .txt b{text-decoration:line-through;color:var(--muted)}
+.item .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item.paid .amt{color:var(--ok)}
+.item .edit{flex:0 0 48px;border-left:1px solid var(--line);color:var(--muted);font-size:18px}
+
+/* plan */
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border-radius:9px;font-weight:600}
+.seg button.on{background:var(--primary);color:#fff}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin-bottom:12px}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--primary-soft);color:var(--primary);font-size:13px;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;border-right:1px solid var(--line)}
+th:first-child{background:var(--primary-soft)}
+tr.phase td{background:var(--primary-soft);color:var(--primary);font-weight:700;text-align:left;position:static}
+tr.now td{background:#fff7dd}
+tr.now td:first-child{background:#fff7dd}
+@media (prefers-color-scheme:dark){tr.now td,tr.now td:first-child{background:#3a3115}}
+td small{display:block;color:var(--muted);font-size:11px}
+.mcard{padding:12px 14px}
+.mcard .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.mcard .head b{font-size:17px}
+.phasehead{margin:16px 4px 8px;font-weight:700;color:var(--primary)}
+
+/* forms / modal */
+.field{margin-bottom:12px}
+.field label.lbl{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+.radio{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
+.radio input{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:0}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+.sheet h3{font-size:18px;margin-bottom:12px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:640px;margin:0 auto;display:flex}
+.nav button{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;color:var(--muted);font-weight:600}
+.nav button span{font-size:22px;line-height:1.1}
+.nav button.active{color:var(--primary)}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;
+  background:#1c2333;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:0}
+.empty{text-align:center;color:var(--muted);padding:20px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ul.tips{padding-left:20px;margin:6px 0;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app" id="view" aria-live="polite"></div>
+
+<nav class="nav" aria-label="เมนูหลัก">
+  <div class="nav-in">
+    <button type="button" data-page="checklist"><span>✅</span>เช็คลิสต์</button>
+    <button type="button" data-page="plan"><span>📊</span>ตารางแผน</button>
+    <button type="button" data-page="settings"><span>⚙️</span>ตั้งค่า/สำรองข้อมูล</button>
+  </div>
+</nav>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ============ Utilities ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const MN = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MFULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const MRE = /^\d{4}-(0[1-9]|1[0-2])$/;
+const fmt = n => { n = r2(+n || 0); return n.toLocaleString('en-US', {minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2}); };
+const baht = n => fmt(n) + ' ฿';
+const fmtMonth = ym => { const [y, m] = ym.split('-').map(Number); return MN[m - 1] + ' ' + y; };
+const fmtMonthFull = ym => { const [y, m] = ym.split('-').map(Number); return MFULL[m - 1] + ' ' + y; };
+const addMonths = (ym, n) => { let [y, m] = ym.split('-').map(Number); const t = y * 12 + (m - 1) + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0'); };
+const nowMonth = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const parseNum = s => { const v = Number(String(s == null ? '' : s).replace(/[,\s฿]/g, '')); return Number.isFinite(v) && v >= 0 && String(s).trim() !== '' ? r2(v) : NaN; };
+const pct = (a, b) => b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : 0;
+
+/* ============ State ============ */
+const STORE_KEY = 'finplan.v1';
+let state, memOnly = false, deferredPrompt = null;
+
+function defaultState() {
+  const recurring = [
+    ['ค่าผ่อนรถยนต์', 12837], ['ค่าน้ำมันเดินทาง', 1500], ['กันสำรองประกันรถยนต์ปีหน้า', 1000],
+    ['กันสำรองซ่อมบำรุงรถและภาษี/พ.ร.บ.', 1000], ['ค่าข้าววันทำงาน', 6500], ['ค่ากินวันเสาร์-อาทิตย์', 3000],
+    ['ค่าอาหารและดูแลแมว', 1500], ['ค่าโทรศัพท์', 566], ['ค่าเน็ตบ้าน', 535], ['ค่าสมาชิก AI', 349],
+    ['ค่าสมาชิก Netflix', 169], ['กันเงินไว้จ่ายภาษี', 3000], ['งบของที่อยากได้ / รางวัลตัวเอง', 2000],
+    ['ฉลากออมสิน / ลอตเตอรี่', 320]
+  ].map(([name, amount]) => ({id: uid(), name, amount, start: '2026-12', end: null}));
+  const monthList = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06'];
+  const months = {};
+  monthList.forEach(m => months[m] = {oneOff: [], paid: {}, overrides: {}});
+  months['2026-12'].oneOff = [
+    {id: uid(), name: 'งวดปิดมอเตอร์ไซค์', amount: 6632.91},
+    {id: uid(), name: 'งวดสุดท้ายประกันรถยนต์', amount: 6000}
+  ];
+  return {
+    version: 1,
+    settings: {netIncome: 49125, startMonth: '2026-12', startReserve: 91146.43, shortTerm: 1000},
+    phases: [
+      {id: uid(), name: 'ระยะที่ 1: สร้างเงินสำรองให้ทะลุ 150,000', from: '2026-12', to: '2027-06', reservePct: 70, target: 150000},
+      {id: uid(), name: 'ระยะที่ 2: สู่เงินสำรอง 300,000', from: '2027-07', to: null, reservePct: 70, target: 300000}
+    ],
+    recurring, monthList, months,
+    ui: {month: null, planView: 'cards'}
+  };
+}
+
+function sanitize(o) {
+  if (!o || typeof o !== 'object') throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
+  const d = defaultState();
+  const num = (v, f) => Number.isFinite(+v) && v !== null && v !== '' ? +v : f;
+  const mon = (v, f) => typeof v === 'string' && MRE.test(v) ? v : f;
+  const s = o.settings || {};
+  const out = {version: 1, ui: {month: null, planView: (o.ui && o.ui.planView === 'table') ? 'table' : 'cards'}};
+  out.settings = {
+    netIncome: num(s.netIncome, d.settings.netIncome), startMonth: mon(s.startMonth, d.settings.startMonth),
+    startReserve: num(s.startReserve, d.settings.startReserve), shortTerm: num(s.shortTerm, d.settings.shortTerm)
+  };
+  out.phases = (Array.isArray(o.phases) && o.phases.length ? o.phases : d.phases).map(p => ({
+    id: String(p.id || uid()), name: String(p.name || 'ระยะ'), from: mon(p.from, out.settings.startMonth),
+    to: p.to ? mon(p.to, null) : null, reservePct: Math.max(0, Math.min(100, num(p.reservePct, 70))), target: num(p.target, 0)
+  })).sort((a, b) => a.from.localeCompare(b.from));
+  out.recurring = (Array.isArray(o.recurring) ? o.recurring : []).map(r => ({
+    id: String(r.id || uid()), name: String(r.name || 'รายการ'), amount: num(r.amount, 0),
+    start: mon(r.start, out.settings.startMonth), end: r.end ? mon(r.end, null) : null
+  }));
+  out.months = {};
+  const src = o.months && typeof o.months === 'object' ? o.months : {};
+  Object.keys(src).filter(k => MRE.test(k)).forEach(k => {
+    const m = src[k] || {};
+    out.months[k] = {
+      oneOff: (Array.isArray(m.oneOff) ? m.oneOff : []).map(x => ({id: String(x.id || uid()), name: String(x.name || 'รายการ'), amount: num(x.amount, 0)})),
+      paid: m.paid && typeof m.paid === 'object' ? m.paid : {},
+      overrides: m.overrides && typeof m.overrides === 'object' ? m.overrides : {}
+    };
+    if (m.income != null && m.income !== '' && Number.isFinite(+m.income)) out.months[k].income = +m.income;
+  });
+  const list = new Set((Array.isArray(o.monthList) ? o.monthList : []).filter(m => MRE.test(m)));
+  Object.keys(out.months).forEach(k => list.add(k));
+  if (!list.size) d.monthList.forEach(m => list.add(m));
+  out.monthList = [...list].sort();
+  out.monthList.forEach(m => { if (!out.months[m]) out.months[m] = {oneOff: [], paid: {}, overrides: {}}; });
+  return out;
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { state = sanitize(JSON.parse(raw)); return; }
+  } catch (e) { memOnly = true; }
+  state = defaultState();
+  save();
+}
+let warned = false;
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch (e) { if (!warned) { warned = true; toast('บันทึกลงเครื่องไม่ได้ (โหมดส่วนตัว/พื้นที่เต็ม) กรุณาสำรองข้อมูลเป็นไฟล์'); } }
+}
+const ensureMonth = ym => state.months[ym] || (state.months[ym] = {oneOff: [], paid: {}, overrides: {}});
+
+/* ============ Calculations ============ */
+function itemsOf(ym) {
+  const m = state.months[ym] || {oneOff: [], paid: {}, overrides: {}};
+  const out = [];
+  for (const r of state.recurring) {
+    if (r.start > ym || (r.end && r.end < ym)) continue;
+    const o = m.overrides[r.id] || {};
+    if (o.skip) continue;
+    out.push({key: r.id, kind: 'rec', name: o.name != null ? o.name : r.name,
+      amount: o.amount != null ? o.amount : r.amount, paid: !!m.paid[r.id], changed: o.amount != null || o.name != null});
+  }
+  for (const x of m.oneOff) out.push({key: x.id, kind: 'one', name: x.name, amount: x.amount, paid: !!m.paid[x.id]});
+  return out;
+}
+function phaseFor(ym) {
+  const ps = state.phases;
+  return ps.find(p => ym >= p.from && (!p.to || ym <= p.to)) || (ym < ps[0].from ? ps[0] : ps[ps.length - 1]);
+}
+function monthStats(ym) {
+  const m = state.months[ym];
+  const items = itemsOf(ym);
+  const total = r2(items.reduce((a, i) => a + i.amount, 0));
+  const paid = r2(items.filter(i => i.paid).reduce((a, i) => a + i.amount, 0));
+  const income = m && typeof m.income === 'number' ? m.income : state.settings.netIncome;
+  const savings = r2(income - total);
+  const phase = phaseFor(ym);
+  let reserveAdd, invest;
+  if (savings >= 0) { reserveAdd = r2(savings * phase.reservePct / 100); invest = r2(savings - reserveAdd); }
+  else { reserveAdd = savings; invest = 0; }
+  const short = r2(Math.min(state.settings.shortTerm, invest));
+  return {ym, items, total, paid, remaining: r2(total - paid), paidCount: items.filter(i => i.paid).length,
+    income, savings, phase, reserveAdd, invest, short, main: r2(invest - short)};
+}
+function buildPlan() {
+  const last = state.phases[state.phases.length - 1];
+  let ym = state.settings.startMonth, reserve = state.settings.startReserve;
+  const rows = [];
+  for (let i = 0; i < 120; i++) {
+    const st = monthStats(ym);
+    reserve = r2(reserve + st.reserveAdd);
+    rows.push(Object.assign(st, {reserve}));
+    if (last.to ? ym >= last.to : reserve >= last.target) break;
+    ym = addMonths(ym, 1);
+  }
+  return rows;
+}
+
+/* ============ UI helpers ============ */
+let ui = {page: 'checklist', filter: 'all'};
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+let modalSubmit = null;
+function openModal(html, onSubmit) {
+  $('#sheet').innerHTML = html; modalSubmit = onSubmit || null;
+  $('#modal').classList.add('open');
+  const f = $('#sheet input:not([type=radio]):not([type=hidden])'); if (f && matchMedia('(hover:hover)').matches) f.focus();
+}
+function closeModal() { $('#modal').classList.remove('open'); $('#sheet').innerHTML = ''; modalSubmit = null; }
+const radios = (name, opts, cur) => opts.map(([v, t]) =>
+  `<label class="radio"><input type="radio" name="${name}" value="${v}" ${v === cur ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('');
+const curMonth = () => {
+  if (state.ui.month && state.monthList.includes(state.ui.month)) return state.ui.month;
+  const n = nowMonth();
+  const m = state.monthList.includes(n) ? n : (state.monthList.find(x => x >= n) || state.monthList[state.monthList.length - 1]);
+  return m;
+};
+function setPage(p) { ui.page = p; render(); window.scrollTo(0, 0); }
+function commit(msg) { save(); render(); if (msg) toast(msg); }
+
+/* ============ Views ============ */
+function render() {
+  document.querySelectorAll('.nav button').forEach(b => {
+    const on = b.dataset.page === ui.page;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  const y = window.scrollY;
+  $('#view').innerHTML = ui.page === 'checklist' ? viewChecklist() : ui.page === 'plan' ? viewPlan() : viewSettings();
+  window.scrollTo(0, y);
+}
+
+function viewChecklist() {
+  const ym = curMonth(), st = monthStats(ym);
+  const plan = buildPlan(), prow = plan.find(r => r.ym === ym);
+  const p = pct(st.paid, st.total), done = st.items.length > 0 && st.paidCount === st.items.length;
+  const list = st.items.filter(i => ui.filter === 'all' || (ui.filter === 'paid' ? i.paid : !i.paid));
+  const opts = state.monthList.map(m => `<option value="${m}" ${m === ym ? 'selected' : ''}>${fmtMonthFull(m)}</option>`).join('');
+  const idx = state.monthList.indexOf(ym);
+  return `
+  <div class="top"><div><h1>เช็คลิสต์จ่ายรายเดือน</h1><small>บันทึกอัตโนมัติในเครื่องนี้${memOnly ? ' (ไม่สำเร็จ)' : ''}</small></div></div>
+  <div class="monthbar">
+    <button type="button" class="icon" data-action="month-prev" aria-label="เดือนก่อนหน้า" ${idx <= 0 ? 'disabled style="opacity:.4"' : ''}>‹</button>
+    <select id="monthSel" aria-label="เลือกเดือน">${opts}</select>
+    <button type="button" class="icon" data-action="month-next" aria-label="เดือนถัดไป" ${idx >= state.monthList.length - 1 ? 'disabled style="opacity:.4"' : ''}>›</button>
+    <button type="button" class="icon add" data-action="month-add" aria-label="เพิ่มเดือนใหม่">＋</button>
+  </div>
+
+  <div class="card">
+    <div class="row"><span class="muted">จ่ายแล้ว</span><span class="muted">เหลืออีก</span></div>
+    <div class="row"><span class="big ok">${fmt(st.paid)}</span><span class="big ${st.remaining > 0 ? 'warn' : 'ok'}">${fmt(st.remaining)}</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i></div>
+    <div class="row"><span class="muted">${st.paidCount}/${st.items.length} รายการ · ${Math.round(p)}%</span><span class="muted">รวม ${baht(st.total)}</span></div>
+    ${done ? '<div class="tag ok">🎉 จ่ายครบทุกรายการแล้ว</div>' : ''}
+  </div>
+
+  <div class="chips" role="group" aria-label="กรองรายการ">
+    ${[['all', 'ทั้งหมด'], ['unpaid', 'ยังไม่จ่าย'], ['paid', 'จ่ายแล้ว']].map(([k, t]) =>
+      `<button type="button" class="chip ${ui.filter === k ? 'on' : ''}" data-action="filter" data-v="${k}">${t}</button>`).join('')}
+  </div>
+
+  <div>${list.length ? list.map(itemRow).join('') : `<div class="empty">${st.items.length ? 'ไม่มีรายการในตัวกรองนี้' : 'ยังไม่มีรายการในเดือนนี้'}</div>`}</div>
+  <button type="button" class="btn sec full" data-action="item-add">＋ เพิ่มรายการ</button>
+  <div class="btn-row">
+    <button type="button" class="btn line" data-action="check-all">ติ๊กจ่ายแล้วทั้งหมด</button>
+    <button type="button" class="btn line" data-action="uncheck-all">ล้างการติ๊ก</button>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h2>สรุปการแบ่งกระเป๋า — ${fmtMonth(ym)}</h2>
+    <div class="row"><span>รายได้สุทธิ</span><b>${baht(st.income)}</b></div>
+    <div class="row"><span>รายจ่ายและเงินกันสำรอง</span><b>− ${baht(st.total)}</b></div>
+    <div class="row"><span><b>เงินออมและลงทุนสุทธิ</b></span><b class="${st.savings < 0 ? 'bad' : 'ok'}">${baht(st.savings)}</b></div>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <div class="muted">${esc(st.phase.name)} · สำรอง ${st.phase.reservePct}% : ลงทุน ${100 - st.phase.reservePct}%</div>
+    <div class="row"><span>🛡️ เข้าเงินสำรอง</span><b>${baht(st.reserveAdd)}</b></div>
+    <div class="row"><span>📈 ฝั่งลงทุน</span><b>${baht(st.invest)}</b></div>
+    <div class="row"><span style="padding-left:18px" class="muted">└ บัญชีเล่นสั้น</span><b>${baht(st.short)}</b></div>
+    <div class="row"><span style="padding-left:18px" class="muted">└ พอร์ตลงทุนหลัก</span><b>${baht(st.main)}</b></div>
+    ${prow ? `<div class="row"><span>เงินสำรองสะสมสิ้นเดือน</span><b>${baht(prow.reserve)}</b></div>` : ''}
+    <div class="btn-row">
+      <button type="button" class="btn line" data-action="income-edit">ปรับรายได้เดือนนี้</button>
+      ${state.monthList.length > 1 ? '<button type="button" class="btn danger" data-action="month-del">ลบเดือนนี้</button>' : ''}
+    </div>
+  </div>`;
+}
+function itemRow(i) {
+  const sub = i.kind === 'rec' ? (i.changed ? 'รายการประจำ · ปรับเฉพาะเดือนนี้' : 'รายการประจำ') : 'เฉพาะเดือนนี้';
+  return `<div class="item ${i.paid ? 'paid' : ''}">
+    <button type="button" class="chk" data-action="toggle" data-key="${i.key}" role="checkbox" aria-checked="${i.paid}">
+      <span class="box">✓</span>
+      <span class="txt"><b>${esc(i.name)}</b><small>${sub} · ${i.paid ? 'จ่ายแล้ว' : 'ยังไม่จ่าย'}</small></span>
+      <span class="amt">${fmt(i.amount)}</span>
+    </button>
+    <button type="button" class="edit" data-action="item-edit" data-key="${i.key}" aria-label="แก้ไข ${esc(i.name)}">✎</button>
+  </div>`;
+}
+
+function viewPlan() {
+  const rows = buildPlan(), nm = nowMonth(), ps = state.phases;
+  const final = ps[ps.length - 1];
+  const finalRow = rows[rows.length - 1];
+  const reach = t => rows.find(r => r.reserve >= t);
+  const summary = ps.map(p => {
+    const inPhase = rows.filter(r => r.phase.id === p.id);
+    const end = inPhase.length ? inPhase[inPhase.length - 1] : null;
+    const hit = reach(p.target);
+    return `<div class="card">
+      <h2>${esc(p.name)}</h2>
+      <div class="muted">${fmtMonth(p.from)} – ${p.to ? fmtMonth(p.to) : 'จนถึงเป้าหมาย'} · สำรอง ${p.reservePct}% : ลงทุน ${100 - p.reservePct}%</div>
+      <div class="row"><span>เป้าหมายเงินสำรอง</span><b>${baht(p.target)}</b></div>
+      <div class="row"><span>สะสมสิ้นระยะ</span><b>${end ? baht(end.reserve) : '-'}</b></div>
+      <div class="bar thin"><i style="width:${end ? pct(end.reserve, p.target) : 0}%"></i></div>
+      <div>${hit ? `<span class="tag ok">🎯 ถึงเป้าหมายประมาณ ${fmtMonth(hit.ym)}</span>` : '<span class="tag">ยังไม่ถึงเป้าหมายในแผน</span>'}</div>
+    </div>`;
+  }).join('');
+
+  let body = '';
+  if (state.ui.planView === 'table') {
+    let last = null, trs = '';
+    rows.forEach(r => {
+      if (r.phase.id !== last) { last = r.phase.id; trs += `<tr class="phase"><td colspan="6">${esc(r.phase.name)} (${r.phase.reservePct}:${100 - r.phase.reservePct})</td></tr>`; }
+      trs += `<tr class="${r.ym === nm ? 'now' : ''}"><td>${fmtMonth(r.ym)}</td><td>${fmt(r.total)}</td>
+        <td class="${r.savings < 0 ? 'bad' : ''}">${fmt(r.savings)}</td><td>${fmt(r.reserveAdd)}</td>
+        <td>${fmt(r.invest)}<small>สั้น ${fmt(r.short)} · หลัก ${fmt(r.main)}</small></td><td><b>${fmt(r.reserve)}</b></td></tr>`;
+    });
+    body = `<div class="tablewrap" tabindex="0" aria-label="ตารางแผนการเงิน เลื่อนซ้ายขวาได้"><table>
+      <thead><tr><th>เดือน</th><th>รายจ่าย</th><th>ออม/ลงทุนสุทธิ</th><th>เข้าสำรอง</th><th>ลงทุน</th><th>สำรองสะสม</th></tr></thead>
+      <tbody>${trs}</tbody></table></div><p class="muted">เลื่อนตารางไปทางซ้าย/ขวาเพื่อดูครบทุกคอลัมน์ (หน่วย: บาท)</p>`;
+  } else {
+    let last = null;
+    rows.forEach(r => {
+      if (r.phase.id !== last) { last = r.phase.id; body += `<div class="phasehead">${esc(r.phase.name)}</div>`; }
+      const hit = r.reserve >= r.phase.target && (rows.find(x => x.reserve >= r.phase.target) === r);
+      body += `<div class="card mcard">
+        <div class="head"><b>${fmtMonthFull(r.ym)}</b><span>${r.ym === nm ? '<span class="tag">เดือนนี้</span> ' : ''}${hit ? '<span class="tag ok">🎯 ถึงเป้า</span>' : ''}</span></div>
+        <div class="row"><span class="muted">รายจ่ายและกันสำรอง</span><b>${baht(r.total)}</b></div>
+        <div class="row"><span class="muted">ออม/ลงทุนสุทธิ</span><b class="${r.savings < 0 ? 'bad' : ''}">${baht(r.savings)}</b></div>
+        <div class="row"><span>🛡️ เข้าเงินสำรอง (${r.phase.reservePct}%)</span><b>${baht(r.reserveAdd)}</b></div>
+        <div class="row"><span>📈 ฝั่งลงทุน (${100 - r.phase.reservePct}%)</span><b>${baht(r.invest)}</b></div>
+        <div class="row"><span class="muted" style="padding-left:18px">└ เล่นสั้น ${fmt(r.short)} · พอร์ตหลัก ${fmt(r.main)}</span></div>
+        <div class="row"><span>เงินสำรองสะสม</span><b>${baht(r.reserve)}</b></div>
+        <div class="bar thin"><i style="width:${pct(r.reserve, r.phase.target)}%"></i></div>
+        <div class="muted">${Math.round(pct(r.reserve, r.phase.target))}% ของเป้า ${fmt(r.phase.target)}</div>
+      </div>`;
+    });
+  }
+  return `
+  <div class="top"><div><h1>ตารางแผนการเงิน</h1><small>คำนวณจากรายการประจำ/เฉพาะเดือนอัตโนมัติ</small></div></div>
+  <div class="card">
+    <div class="muted">เงินสำรองปลายแผน (${fmtMonth(finalRow.ym)})</div>
+    <div class="big">${baht(finalRow.reserve)}</div>
+    <div class="bar"><i style="width:${pct(finalRow.reserve, final.target)}%"></i></div>
+    <div class="muted">เป้าหมายสุดท้าย ${baht(final.target)} · เริ่มต้น ${baht(state.settings.startReserve)}</div>
+  </div>
+  ${summary}
+  <div class="seg" role="group" aria-label="มุมมอง">
+    <button type="button" class="${state.ui.planView === 'cards' ? 'on' : ''}" data-action="planview" data-v="cards">การ์ด</button>
+    <button type="button" class="${state.ui.planView === 'table' ? 'on' : ''}" data-action="planview" data-v="table">ตาราง</button>
+  </div>
+  ${body}`;
+}
+
+function viewSettings() {
+  const s = state.settings;
+  const phases = state.phases.map(p => `<div class="card" style="background:var(--bg)">
+    <div class="field"><label class="lbl">ชื่อระยะ</label><input data-ph="${p.id}" data-k="name" value="${esc(p.name)}"></div>
+    <div class="grid2">
+      <div class="field"><label class="lbl">เริ่มเดือน</label><input type="month" data-ph="${p.id}" data-k="from" value="${p.from}" placeholder="2026-12"></div>
+      <div class="field"><label class="lbl">สิ้นสุด (ว่าง = จนถึงเป้า)</label><input type="month" data-ph="${p.id}" data-k="to" value="${p.to || ''}" placeholder="2027-06"></div>
+      <div class="field"><label class="lbl">เข้าเงินสำรอง (%)</label><input inputmode="decimal" data-ph="${p.id}" data-k="reservePct" value="${p.reservePct}"></div>
+      <div class="field"><label class="lbl">เป้าหมายเงินสำรอง (฿)</label><input inputmode="decimal" data-ph="${p.id}" data-k="target" value="${p.target}"></div>
+    </div>
+    <div class="muted">สัดส่วนลงทุน = <b data-inv="${p.id}">${100 - p.reservePct}</b>%</div>
+    ${state.phases.length > 1 ? `<button type="button" class="btn danger full" style="margin-top:8px" data-action="ph-del" data-id="${p.id}">ลบระยะนี้</button>` : ''}
+  </div>`).join('');
+  const recs = state.recurring.length ? state.recurring.map(r => `
+    <button type="button" class="list-item" data-action="rec-edit" data-id="${r.id}">
+      <span><b>${esc(r.name)}</b><br><small class="muted">${fmtMonth(r.start)} – ${r.end ? fmtMonth(r.end) : 'ไม่สิ้นสุด'}</small></span>
+      <b>${fmt(r.amount)}</b></button>`).join('') : '<div class="empty">ยังไม่มีรายการประจำ</div>';
+  const recTotal = r2(state.recurring.filter(r => !r.end).reduce((a, r) => a + r.amount, 0));
+  return `
+  <div class="top"><div><h1>ตั้งค่า / สำรองข้อมูล</h1><small>ข้อมูลทั้งหมดอยู่ในเครื่องของคุณ</small></div></div>
+  ${deferredPrompt ? '<button type="button" class="btn full" style="margin-bottom:12px" data-action="install">📲 ติดตั้งแอพลงหน้าจอหลัก</button>' : ''}
+  <div class="card"><h2>ค่าพื้นฐาน</h2>
+    <div class="field"><label class="lbl">รายได้สุทธิต่อเดือน (฿)</label><input inputmode="decimal" data-set="netIncome" value="${s.netIncome}"></div>
+    <div class="field"><label class="lbl">เดือนเริ่มต้นของแผน</label><input type="month" data-set="startMonth" value="${s.startMonth}" placeholder="2026-12"></div>
+    <div class="field"><label class="lbl">ฐานเงินสำรองเริ่มต้น (฿)</label><input inputmode="decimal" data-set="startReserve" value="${s.startReserve}"></div>
+    <div class="field"><label class="lbl">งบบัญชีเล่นสั้นต่อเดือน (฿) — หักจากฝั่งลงทุน ไม่กระทบเงินสำรอง</label><input inputmode="decimal" data-set="shortTerm" value="${s.shortTerm}"></div>
+  </div>
+  <div class="card"><h2>ระยะของแผน</h2>${phases}
+    <button type="button" class="btn sec full" data-action="ph-add">＋ เพิ่มระยะ</button></div>
+  <div class="card"><h2>รายการประจำ</h2>
+    <div class="muted">รวมรายการที่ยังไม่สิ้นสุด ${baht(recTotal)} / เดือน (แตะเพื่อแก้ไข)</div>
+    ${recs}
+    <button type="button" class="btn sec full" style="margin-top:10px" data-action="rec-add">＋ เพิ่มรายการประจำ</button></div>
+  <div class="card"><h2>สำรอง / นำเข้า ข้อมูล</h2>
+    <div class="btn-row">
+      <button type="button" class="btn" data-action="export-json">⬇ ส่งออก JSON</button>
+      <label class="btn sec file-btn">⬆ นำเข้า JSON<input type="file" id="fileJson" accept=".json,application/json"></label>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn line" data-action="export-csv">⬇ CSV เช็คลิสต์</button>
+      <button type="button" class="btn line" data-action="export-plan-csv">⬇ CSV ตารางแผน</button>
+      <label class="btn line file-btn">⬆ นำเข้า CSV เช็คลิสต์<input type="file" id="fileCsv" accept=".csv,text/csv"></label>
+    </div>
+    <p class="muted">CSV เช็คลิสต์: คอลัมน์ เดือน(YYYY-MM), รายการ, ประเภท(ประจำ/เฉพาะเดือน), จำนวนเงิน, สถานะ(จ่ายแล้ว/ยังไม่จ่าย) — เปิดแก้ใน Excel ได้ ส่วน JSON เก็บข้อมูลครบทุกอย่างและเหมาะกับการย้ายเครื่อง</p>
+  </div>
+  <div class="card"><h2>เริ่มใหม่</h2>
+    <button type="button" class="btn danger full" data-action="reset">รีเซ็ตกลับเป็นข้อมูลตั้งต้น</button></div>
+  <div class="card"><h2>วิธีโฮสต์ฟรี</h2>
+    <ul class="tips"><li><b>GitHub Pages:</b> อัปโหลดไฟล์ทั้งหมดขึ้น repo → Settings → Pages → Deploy from branch</li>
+    <li><b>Netlify:</b> ลากโฟลเดอร์ไปวางที่ app.netlify.com/drop</li>
+    <li><b>Vercel:</b> <code>npx vercel</code> ในโฟลเดอร์นี้</li>
+    <li>เปิดผ่าน https แล้วเลือก "เพิ่มลงหน้าจอหลัก" เพื่อใช้แบบแอพและออฟไลน์ได้</li></ul></div>`;
+}
+
+/* ============ Modals ============ */
+function openMonthAdd() {
+  const nextDef = addMonths(state.monthList[state.monthList.length - 1], 1);
+  openModal(`<h3>เพิ่มเดือนใหม่</h3><form>
+    <div class="field"><label class="lbl">เดือน (รูปแบบ ปี-เดือน เช่น 2027-07)</label>
+    <input type="month" name="m" value="${nextDef}" placeholder="2027-07" required></div>
+    <div class="btn-row"><button type="button" class="btn line" data-action="close-modal">ยกเลิก</button><button type="submit" class="btn">เพิ่ม</button></div></form>`,
+  fd => {
+    const m = String(fd.get('m')).trim();
+    if (!MRE.test(m)) { toast('รูปแบบเดือนไม่ถูกต้อง (เช่น 2027-07)'); return false; }
+    if (!state.monthList.includes(m)) { state.monthList.push(m); state.monthList.sort(); }
+    ensureMonth(m); state.ui.month = m; commit('เพิ่ม ' + fmtMonth(m) + ' แล้ว');
+  });
+}
+function openIncomeEdit() {
+  const ym = curMonth(), m = state.months[ym];
+  openModal(`<h3>รายได้สุทธิ ${fmtMonth(ym)}</h3><form>
+    <div class="field"><label class="lbl">เว้นว่าง = ใช้ค่าเริ่มต้น (${fmt(state.settings.netIncome)})</label>
+    <input name="v" inputmode="decimal" value="${m && typeof m.income === 'number' ? m.income : ''}"></div>
+    <div class="btn-row"><button type="button" class="btn line" data-action="close-modal">ยกเลิก</button><button type="submit" class="btn">บันทึก</button></div></form>`,
+  fd => {
+    const raw = String(fd.get('v')).trim(), mm = ensureMonth(ym);
+    if (!raw) delete mm.income;
+    else { const v = parseNum(raw); if (isNaN(v)) { toast('กรอกจำนวนเงินให้ถูกต้อง'); return false; } mm.income = v; }
+    commit('บันทึกแล้ว');
+  });
+}
+function openItemModal(ym, key) {
+  const it = key ? itemsOf(ym).find(i => i.key === key) : null;
+  if (key && !it) return;
+  const scope = !it ? radios('scope', [['one', 'เฉพาะเดือนนี้ (ครั้งเดียว)'], ['rec', 'รายการประจำ ทุกเดือนตั้งแต่ ' + fmtMonth(ym)]], 'one')
+    : it.kind === 'rec' ? radios('scope', [['month', 'เฉพาะเดือนนี้'], ['forward', 'ตั้งแต่ ' + fmtMonth(ym) + ' เป็นต้นไป']], 'month') : '';
+  openModal(`<h3>${it ? 'แก้ไขรายการ' : 'เพิ่มรายการ'} · ${fmtMonth(ym)}</h3><form>
+    <div class="field"><label class="lbl">ชื่อรายการ</label><input name="name" value="${it ? esc(it.name) : ''}" required maxlength="80"></div>
+    <div class="field"><label class="lbl">จำนวนเงิน (฿)</label><input name="amount" inputmode="decimal" value="${it ? it.amount : ''}" required></div>
+    ${scope ? `<div class="field"><label class="lbl">มีผลกับ</label>${scope}</div>` : ''}
+    <div class="btn-row">
+      ${it ? `<button type="button" class="btn danger" data-action="item-del" data-key="${key}">ลบ</button>` : ''}
+      <button type="button" class="btn line" data-action="close-modal">ยกเลิก</button>
+      <button type="submit" class="btn">บันทึก</button></div></form>`,
+  fd => {
+    const name = String(fd.get('name')).trim(), amount = parseNum(fd.get('amount')), sc = fd.get('scope');
+    if (!name) { toast('กรุณากรอกชื่อรายการ'); return false; }
+    if (isNaN(amount)) { toast('กรอกจำนวนเงินให้ถูกต้อง'); return false; }
+    const m = ensureMonth(ym);
+    if (!it) {
+      if (sc === 'rec') state.recurring.push({id: uid(), name, amount, start: ym, end: null});
+      else m.oneOff.push({id: uid(), name, amount});
+    } else if (it.kind === 'one') {
+      const x = m.oneOff.find(o => o.id === key); x.name = name; x.amount = amount;
+    } else if (sc === 'forward') applyForward(key, ym, name, amount);
+    else m.overrides[key] = Object.assign({}, m.overrides[key], {name, amount});
+    commit('บันทึกแล้ว');
+  });
+}
+function applyForward(id, ym, name, amount) {
+  const i = state.recurring.findIndex(r => r.id === id), rec = state.recurring[i];
+  let target = rec;
+  if (rec.start >= ym) { rec.name = name; rec.amount = amount; }
+  else {
+    target = {id: uid(), name, amount, start: ym, end: rec.end};
+    rec.end = addMonths(ym, -1);
+    state.recurring.splice(i + 1, 0, target);
+  }
+  Object.keys(state.months).filter(k => k >= ym).forEach(k => {
+    const m = state.months[k];
+    if (target !== rec) {
+      if (m.paid[id]) { m.paid[target.id] = true; delete m.paid[id]; }
+      if (m.overrides[id]) { m.overrides[target.id] = m.overrides[id]; delete m.overrides[id]; }
+    }
+    const o = m.overrides[target.id];
+    if (o) { delete o.name; delete o.amount; if (!o.skip) delete m.overrides[target.id]; }
+  });
+}
+function deleteRecurring(id, ym) {
+  const rec = state.recurring.find(r => r.id === id);
+  if (!rec) return;
+  if (ym === null || rec.start >= ym) state.recurring = state.recurring.filter(r => r.id !== id);
+  else rec.end = addMonths(ym, -1);
+  Object.keys(state.months).filter(k => ym === null || k >= ym).forEach(k => {
+    delete state.months[k].paid[id]; delete state.months[k].overrides[id];
+  });
+}
+function openRecModal(id) {
+  const r = id ? state.recurring.find(x => x.id === id) : null;
+  openModal(`<h3>${r ? 'แก้ไข' : 'เพิ่ม'}รายการประจำ</h3><form>
+    <div class="field"><label class="lbl">ชื่อรายการ</label><input name="name" value="${r ? esc(r.name) : ''}" required maxlength="80"></div>
+    <div class="field"><label class="lbl">จำนวนเงินต่อเดือน (฿)</label><input name="amount" inputmode="decimal" value="${r ? r.amount : ''}" required></div>
+    <div class="grid2">
+      <div class="field"><label class="lbl">เริ่มเดือน</label><input type="month" name="start" value="${r ? r.start : curMonth()}" placeholder="2027-01" required></div>
+      <div class="field"><label class="lbl">สิ้นสุด (ว่าง = ไม่สิ้นสุด)</label><input type="month" name="end" value="${r && r.end ? r.end : ''}" placeholder="2027-12"></div>
+    </div>
+    <div class="btn-row">
+      ${r ? `<button type="button" class="btn danger" data-action="rec-del" data-id="${id}">ลบ</button>` : ''}
+      <button type="button" class="btn line" data-action="close-modal">ยกเลิก</button>
+      <button type="submit" class="btn">บันทึก</button></div></form>`,
+  fd => {
+    const name = String(fd.get('name')).trim(), amount = parseNum(fd.get('amount'));
+    const start = String(fd.get('start')).trim(), end = String(fd.get('end')).trim();
+    if (!name) { toast('กรุณากรอกชื่อรายการ'); return false; }
+    if (isNaN(amount)) { toast('กรอกจำนวนเงินให้ถูกต้อง'); return false; }
+    if (!MRE.test(start) || (end && !MRE.test(end))) { toast('รูปแบบเดือนไม่ถูกต้อง (เช่น 2027-01)'); return false; }
+    if (end && end < start) { toast('เดือนสิ้นสุดต้องไม่ก่อนเดือนเริ่ม'); return false; }
+    if (r) Object.assign(r, {name, amount, start, end: end || null});
+    else state.recurring.push({id: uid(), name, amount, start, end: end || null});
+    commit('บันทึกแล้ว');
+  });
+}
+
+/* ============ Import / Export ============ */
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+const today = () => new Date().toISOString().slice(0, 10);
+const csvCell = v => { v = String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const toCsv = rows => '\ufeff' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+function parseCsv(text) {
+  text = text.replace(/^\ufeff/, '');
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(x => x.trim() !== '')) rows.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell); if (row.some(x => x.trim() !== '')) rows.push(row);
+  return rows;
+}
+function exportChecklistCsv() {
+  const rows = [['เดือน', 'รายการ', 'ประเภท', 'จำนวนเงิน', 'สถานะ']];
+  state.monthList.forEach(ym => itemsOf(ym).forEach(i =>
+    rows.push([ym, i.name, i.kind === 'rec' ? 'ประจำ' : 'เฉพาะเดือน', i.amount, i.paid ? 'จ่ายแล้ว' : 'ยังไม่จ่าย'])));
+  download('finplan-checklist-' + today() + '.csv', toCsv(rows), 'text/csv;charset=utf-8');
+}
+function exportPlanCsv() {
+  const rows = [['เดือน', 'ระยะ', 'รายได้สุทธิ', 'รายจ่าย', 'ออมและลงทุนสุทธิ', 'เข้าเงินสำรอง', 'ฝั่งลงทุน', 'บัญชีเล่นสั้น', 'พอร์ตหลัก', 'เงินสำรองสะสม']];
+  buildPlan().forEach(r => rows.push([r.ym, r.phase.name, r.income, r.total, r.savings, r.reserveAdd, r.invest, r.short, r.main, r.reserve]));
+  download('finplan-plan-' + today() + '.csv', toCsv(rows), 'text/csv;charset=utf-8');
+}
+function importChecklistCsv(text) {
+  const rows = parseCsv(text);
+  if (rows.length < 2) throw new Error('ไม่พบข้อมูลในไฟล์ CSV');
+  let n = 0;
+  rows.slice(1).forEach(r => {
+    const ym = (r[0] || '').trim(), name = (r[1] || '').trim(), kind = (r[2] || '').trim();
+    const amount = parseNum(r[3]), paid = (r[4] || '').trim() === 'จ่ายแล้ว';
+    if (!MRE.test(ym) || !name || isNaN(amount)) return;
+    if (!state.monthList.includes(ym)) state.monthList.push(ym);
+    const m = ensureMonth(ym);
+    const rec = kind !== 'เฉพาะเดือน' && state.recurring.find(x => x.name === name && x.start <= ym && (!x.end || x.end >= ym));
+    if (rec) {
+      if (amount !== rec.amount) m.overrides[rec.id] = Object.assign({}, m.overrides[rec.id], {amount});
+      else if (m.overrides[rec.id]) delete m.overrides[rec.id].amount;
+      if (paid) m.paid[rec.id] = true; else delete m.paid[rec.id];
+    } else {
+      let x = m.oneOff.find(o => o.name === name);
+      if (!x) { x = {id: uid(), name, amount}; m.oneOff.push(x); }
+      x.amount = amount;
+      if (paid) m.paid[x.id] = true; else delete m.paid[x.id];
+    }
+    n++;
+  });
+  state.monthList.sort();
+  return n;
+}
+function readFile(file, cb) {
+  const fr = new FileReader();
+  fr.onload = () => { try { cb(String(fr.result)); } catch (e) { toast('นำเข้าไม่สำเร็จ: ' + e.message); } };
+  fr.onerror = () => toast('อ่านไฟล์ไม่สำเร็จ');
+  fr.readAsText(file, 'utf-8');
+}
+
+/* ============ Actions (event delegation) ============ */
+const actions = {
+  'close-modal': () => closeModal(),
+  'filter': t => { ui.filter = t.dataset.v; render(); },
+  'planview': t => { state.ui.planView = t.dataset.v; commit(); },
+  'toggle': t => {
+    const m = ensureMonth(curMonth()), k = t.dataset.key;
+    if (m.paid[k]) delete m.paid[k]; else m.paid[k] = true;
+    commit();
+  },
+  'month-prev': () => { const i = state.monthList.indexOf(curMonth()); if (i > 0) { state.ui.month = state.monthList[i - 1]; commit(); } },
+  'month-next': () => { const i = state.monthList.indexOf(curMonth()); if (i < state.monthList.length - 1) { state.ui.month = state.monthList[i + 1]; commit(); } },
+  'month-add': () => openMonthAdd(),
+  'month-del': () => {
+    const ym = curMonth();
+    if (!confirm('ลบเดือน ' + fmtMonthFull(ym) + ' ออกจากเช็คลิสต์? (รายการเฉพาะเดือนและสถานะการจ่ายของเดือนนี้จะหายไป)')) return;
+    state.monthList = state.monthList.filter(m => m !== ym); delete state.months[ym]; state.ui.month = null; commit('ลบเดือนแล้ว');
+  },
+  'income-edit': () => openIncomeEdit(),
+  'item-add': () => openItemModal(curMonth(), null),
+  'item-edit': t => openItemModal(curMonth(), t.dataset.key),
+  'item-del': t => {
+    const ym = curMonth(), key = t.dataset.key, it = itemsOf(ym).find(i => i.key === key);
+    if (!it) return;
+    if (it.kind === 'one') {
+      if (!confirm('ลบ "' + it.name + '" ?')) return;
+      const m = ensureMonth(ym); m.oneOff = m.oneOff.filter(o => o.id !== key); delete m.paid[key];
+      closeModal(); commit('ลบแล้ว'); return;
+    }
+    openModal(`<h3>ลบ "${esc(it.name)}"</h3><p class="muted">เป็นรายการประจำ ต้องการลบแบบไหน?</p>
+      <button type="button" class="btn danger full" style="margin-bottom:8px" data-action="rec-del-month" data-key="${key}">ลบเฉพาะเดือน ${fmtMonth(ym)}</button>
+      <button type="button" class="btn danger full" style="margin-bottom:8px" data-action="rec-del-forward" data-key="${key}">ลบตั้งแต่ ${fmtMonth(ym)} เป็นต้นไป</button>
+      <button type="button" class="btn line full" data-action="close-modal">ยกเลิก</button>`);
+  },
+  'rec-del-month': t => { const m = ensureMonth(curMonth()); m.overrides[t.dataset.key] = Object.assign({}, m.overrides[t.dataset.key], {skip: true}); delete m.paid[t.dataset.key]; closeModal(); commit('ลบแล้ว'); },
+  'rec-del-forward': t => { deleteRecurring(t.dataset.key, curMonth()); closeModal(); commit('ลบแล้ว'); },
+  'check-all': () => { const m = ensureMonth(curMonth()); itemsOf(curMonth()).forEach(i => m.paid[i.key] = true); commit('ติ๊กจ่ายแล้วทั้งหมด'); },
+  'uncheck-all': () => { if (confirm('ล้างการติ๊กทั้งหมดของเดือนนี้?')) { ensureMonth(curMonth()).paid = {}; commit('ล้างแล้ว'); } },
+  'rec-add': () => openRecModal(null),
+  'rec-edit': t => openRecModal(t.dataset.id),
+  'rec-del': t => {
+    const r = state.recurring.find(x => x.id === t.dataset.id);
+    if (r && confirm('ลบรายการประจำ "' + r.name + '" ออกจากทุกเดือน?')) { deleteRecurring(r.id, null); closeModal(); commit('ลบแล้ว'); }
+  },
+  'ph-add': () => {
+    const ps = state.phases, last = ps[ps.length - 1];
+    const from = last.to ? addMonths(last.to, 1) : addMonths(last.from, 12);
+    if (!last.to) last.to = addMonths(from, -1);
+    ps.push({id: uid(), name: 'ระยะที่ ' + (ps.length + 1), from, to: null, reservePct: 70, target: last.target + 100000});
+    commit('เพิ่มระยะแล้ว');
+  },
+  'ph-del': t => { if (confirm('ลบระยะนี้?')) { state.phases = state.phases.filter(p => p.id !== t.dataset.id); commit('ลบแล้ว'); } },
+  'export-json': () => { download('finplan-backup-' + today() + '.json', JSON.stringify(state, null, 2), 'application/json'); toast('ส่งออก JSON แล้ว'); },
+  'export-csv': () => { exportChecklistCsv(); toast('ส่งออก CSV แล้ว'); },
+  'export-plan-csv': () => { exportPlanCsv(); toast('ส่งออก CSV แล้ว'); },
+  'reset': () => { if (confirm('รีเซ็ตข้อมูลทั้งหมดกลับเป็นค่าตั้งต้น? ข้อมูลปัจจุบันจะหายไป')) { state = defaultState(); commit('รีเซ็ตแล้ว'); } },
+  'install': () => { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; render(); } }
+};
+
+document.addEventListener('click', e => {
+  const nav = e.target.closest('.nav button[data-page]');
+  if (nav) { setPage(nav.dataset.page); return; }
+  if (e.target === $('#modal')) { closeModal(); return; }
+  const t = e.target.closest('[data-action]');
+  if (t && actions[t.dataset.action]) actions[t.dataset.action](t);
+});
+
+document.addEventListener('submit', e => {
+  if (!e.target.closest('#sheet')) return;
+  e.preventDefault();
+  if (!modalSubmit) return;
+  if (modalSubmit(new FormData(e.target)) !== false) closeModal();
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'monthSel') { state.ui.month = t.value; commit(); return; }
+  if (t.dataset.set) {
+    const k = t.dataset.set;
+    if (k === 'startMonth') {
+      if (!MRE.test(t.value)) { toast('รูปแบบเดือนไม่ถูกต้อง'); t.value = state.settings.startMonth; return; }
+      state.settings.startMonth = t.value;
+    } else {
+      const v = parseNum(t.value);
+      if (isNaN(v)) { toast('กรอกจำนวนเงินให้ถูกต้อง'); t.value = state.settings[k]; return; }
+      state.settings[k] = v;
+    }
+    save(); toast('บันทึกแล้ว'); return;
+  }
+  if (t.dataset.ph) {
+    const p = state.phases.find(x => x.id === t.dataset.ph), k = t.dataset.k;
+    if (!p) return;
+    if (k === 'name') p.name = t.value.trim() || p.name;
+    else if (k === 'from') { if (!MRE.test(t.value)) { toast('รูปแบบเดือนไม่ถูกต้อง'); t.value = p.from; return; } p.from = t.value; }
+    else if (k === 'to') { if (t.value && !MRE.test(t.value)) { toast('รูปแบบเดือนไม่ถูกต้อง'); t.value = p.to || ''; return; } p.to = t.value || null; }
+    else {
+      const v = parseNum(t.value);
+      if (isNaN(v) || (k === 'reservePct' && v > 100)) { toast('ค่าไม่ถูกต้อง'); t.value = p[k]; return; }
+      p[k] = v;
+      if (k === 'reservePct') { const s = document.querySelector('[data-inv="' + p.id + '"]'); if (s) s.textContent = r2(100 - v); }
+    }
+    state.phases.sort((a, b) => a.from.localeCompare(b.from));
+    save(); toast('บันทึกแล้ว'); return;
+  }
+  if (t.id === 'fileJson' && t.files[0]) {
+    readFile(t.files[0], txt => {
+      const next = sanitize(JSON.parse(txt));
+      if (!confirm('นำเข้าข้อมูลจากไฟล์นี้? ข้อมูลปัจจุบันจะถูกแทนที่')) return;
+      state = next; commit('นำเข้า JSON สำเร็จ');
+    });
+    t.value = '';
+  }
+  if (t.id === 'fileCsv' && t.files[0]) {
+    readFile(t.files[0], txt => {
+      const n = importChecklistCsv(txt); commit('นำเข้า CSV สำเร็จ ' + n + ' รายการ');
+    });
+    t.value = '';
+  }
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (ui.page === 'settings') render(); });
+
+/* ============ Boot ============ */
+load();
+render();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
