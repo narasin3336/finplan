@@ -1,4 +1,4 @@
-const CACHE = 'finplan-v5';
+const CACHE = 'finplan-v6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

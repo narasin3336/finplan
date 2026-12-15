@@ -187,7 +187,7 @@ function defaultState() {
   ];
   return {
     version: 1,
-    settings: {netIncome: 49125, startMonth: '2026-12', startReserve: 91146.43, shortTerm: 1000},
+    settings: {netIncome: 49125, startMonth: '2026-12', startReserve: 91146.43, shortTerm: 1000, stockStart: 0, stockGoal: 1000000},
     phases: [
       {id: uid(), name: 'ระยะที่ 1: สร้างเงินสำรองให้ทะลุ 150,000', from: '2026-12', to: '2027-06', reservePct: 70, target: 150000},
       {id: uid(), name: 'ระยะที่ 2: สู่เงินสำรอง 300,000', from: '2027-07', to: null, reservePct: 70, target: 300000}
@@ -206,7 +206,8 @@ function sanitize(o) {
   const out = {version: 1, ui: {month: null, planView: (o.ui && o.ui.planView === 'table') ? 'table' : 'cards'}};
   out.settings = {
     netIncome: num(s.netIncome, d.settings.netIncome), startMonth: mon(s.startMonth, d.settings.startMonth),
-    startReserve: num(s.startReserve, d.settings.startReserve), shortTerm: num(s.shortTerm, d.settings.shortTerm)
+    startReserve: num(s.startReserve, d.settings.startReserve),     shortTerm: num(s.shortTerm, d.settings.shortTerm),
+        stockStart: num(s.stockStart, d.settings.stockStart), stockGoal: num(s.stockGoal, d.settings.stockGoal)
   };
   out.phases = (Array.isArray(o.phases) && o.phases.length ? o.phases : d.phases).map(p => ({
     id: String(p.id || uid()), name: String(p.name || 'ระยะ'), from: mon(p.from, out.settings.startMonth),
@@ -297,6 +298,21 @@ function buildPlan() {
     ym = addMonths(ym, 1);
   }
   return rows;
+}
+
+// พอร์ตหลักสะสม คำนวณต่อเนื่องแยกจากแผนเงินสำรอง (ไม่หยุดเมื่อเงินสำรองถึงเป้า)
+function buildStockPlan() {
+  const goal = state.settings.stockGoal, nm = nowMonth();
+  let ym = state.settings.startMonth, bal = state.settings.stockStart;
+  let current = bal, hit = null;
+  for (let i = 0; i < 360; i++) {
+    bal = r2(bal + monthStats(ym).main);
+    if (ym < nm) current = bal;
+    if (!hit && bal >= goal) hit = {ym, bal};
+    if (hit && ym >= nm) break;
+    ym = addMonths(ym, 1);
+  }
+  return {goal, current, hit, start: state.settings.stockStart};
 }
 
 /* ============ UI helpers ============ */
@@ -405,6 +421,19 @@ function itemRow(i) {
   </div>`;
 }
 
+function stockCard() {
+  const g = buildStockPlan();
+  return `<div class="card">
+    <h2>🎯 เป้าหมายพอร์ตลงทุนหลัก ${baht(g.goal)}</h2>
+    <div class="muted">นับเฉพาะพอร์ตลงทุนหลัก (ไม่รวมบัญชีเล่นสั้น) · เริ่มต้น ${baht(g.start)}</div>
+    <div class="row"><span>ตอนนี้</span><b>${baht(g.current)} (${Math.round(pct(g.current, g.goal))}%)</b></div>
+    <div class="bar"><i style="width:${pct(g.current, g.goal)}%"></i></div>
+    <div class="row"><span>ขาดอีก</span><b>${baht(Math.max(0, r2(g.goal - g.current)))}</b></div>
+    <div>${g.hit ? `<span class="tag ok">🎯 ถึงเป้าหมายประมาณ ${fmtMonth(g.hit.ym)}</span>` : '<span class="tag">ยังไม่ถึงเป้าหมายภายใน 30 ปี</span>'}</div>
+    <div class="muted">คาดการณ์จากเงินลงทุนพอร์ตหลักรายเดือนตามแผน ยังไม่รวมผลตอบแทน</div>
+  </div>`;
+}
+
 function viewPlan() {
   const rows = buildPlan(), nm = nowMonth(), ps = state.phases;
   const final = ps[ps.length - 1];
@@ -470,7 +499,7 @@ function viewPlan() {
     <div class="muted">เป้าหมายสุดท้าย ${baht(final.target)} · เริ่มต้น ${baht(state.settings.startReserve)}</div>
   </div>
   ${summary}
-  <div class="seg" role="group" aria-label="มุมมอง">
+  ${stockCard()}  <div class="seg" role="group" aria-label="มุมมอง">
     <button type="button" class="${state.ui.planView === 'cards' ? 'on' : ''}" data-action="planview" data-v="cards">การ์ด</button>
     <button type="button" class="${state.ui.planView === 'table' ? 'on' : ''}" data-action="planview" data-v="table">ตาราง</button>
   </div>
@@ -503,6 +532,8 @@ function viewSettings() {
     <div class="field"><label class="lbl">เดือนเริ่มต้นของแผน</label><input type="month" data-set="startMonth" value="${s.startMonth}" placeholder="2026-12"></div>
     <div class="field"><label class="lbl">ฐานเงินสำรองเริ่มต้น (฿)</label><input inputmode="decimal" data-set="startReserve" value="${s.startReserve}"></div>
     <div class="field"><label class="lbl">งบบัญชีเล่นสั้นต่อเดือน (฿) — หักจากฝั่งลงทุน ไม่กระทบเงินสำรอง</label><input inputmode="decimal" data-set="shortTerm" value="${s.shortTerm}"></div>
+    <div class="field"><label class="lbl">ยอดพอร์ตลงทุนหลักตอนเริ่มแผน (฿) — ใส่เงินในหุ้นปัจจุบัน</label><input inputmode="decimal" data-set="stockStart" value="${s.stockStart}"></div>
+    <div class="field"><label class="lbl">เป้าหมายพอร์ตลงทุนหลัก (฿)</label><input inputmode="decimal" data-set="stockGoal" value="${s.stockGoal}"></div>
   </div>
   <div class="card"><h2>ระยะของแผน</h2>${phases}
     <button type="button" class="btn sec full" data-action="ph-add">＋ เพิ่มระยะ</button></div>
