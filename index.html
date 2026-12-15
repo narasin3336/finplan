@@ -375,7 +375,9 @@ function viewChecklist() {
     <hr style="border:0;border-top:1px solid var(--line)">
     <div class="muted">${esc(st.phase.name)} · สำรอง ${st.phase.reservePct}% : ลงทุน ${100 - st.phase.reservePct}%</div>
     <div class="row"><span>🛡️ เข้าเงินสำรอง</span><b>${baht(st.reserveAdd)}</b></div>
+    <div class="muted">(เงินสำรอง: BIL 70% · เงินสดในบัญชีไทย 30%)</div>
     <div class="row"><span>📈 ฝั่งลงทุน</span><b>${baht(st.invest)}</b></div>
+    <div class="muted">(เงินลงทุนเก็บที่ SGOV เป็นหลัก)</div>
     <div class="row"><span style="padding-left:18px" class="muted">└ บัญชีเล่นสั้น</span><b>${baht(st.short)}</b></div>
     <div class="row"><span style="padding-left:18px" class="muted">└ พอร์ตลงทุนหลัก</span><b>${baht(st.main)}</b></div>
     ${prow ? `<div class="row"><span>เงินสำรองสะสมสิ้นเดือน</span><b>${baht(prow.reserve)}</b></div>` : ''}
@@ -453,6 +455,7 @@ function viewPlan() {
   }
   return `
   <div class="top"><div><h1>ตารางแผนการเงิน</h1><small>คำนวณจากรายการประจำ/เฉพาะเดือนอัตโนมัติ</small></div></div>
+  <div class="muted">(เงินสำรอง: BIL 70% · เงินสดในบัญชีไทย 30% / เงินลงทุนเก็บที่ SGOV เป็นหลัก)</div>
   <div class="card">
     <div class="muted">เงินสำรองปลายแผน (${fmtMonth(finalRow.ym)})</div>
     <div class="big">${baht(finalRow.reserve)}</div>
