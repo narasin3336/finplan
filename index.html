@@ -175,6 +175,7 @@ function defaultState() {
   const monthList = ['2026-12', '2027-01', '2027-02', '2027-03', '2027-04', '2027-05', '2027-06'];
   const months = {};
   monthList.forEach(m => months[m] = {oneOff: [], paid: {}, overrides: {}});
+  months['2026-12'].shortTerm = 0;
   months['2026-12'].oneOff = [
     {id: uid(), name: 'งวดปิดมอเตอร์ไซค์', amount: 6632.91},
     {id: uid(), name: 'งวดสุดท้ายประกันรถยนต์', amount: 6000}
@@ -220,6 +221,7 @@ function sanitize(o) {
       overrides: m.overrides && typeof m.overrides === 'object' ? m.overrides : {}
     };
     if (m.income != null && m.income !== '' && Number.isFinite(+m.income)) out.months[k].income = +m.income;
+        if (m.shortTerm != null && m.shortTerm !== '' && Number.isFinite(+m.shortTerm)) out.months[k].shortTerm = Math.max(0, +m.shortTerm);
   });
   const list = new Set((Array.isArray(o.monthList) ? o.monthList : []).filter(m => MRE.test(m)));
   Object.keys(out.months).forEach(k => list.add(k));
@@ -273,7 +275,8 @@ function monthStats(ym) {
   let reserveAdd, invest;
   if (savings >= 0) { reserveAdd = r2(savings * phase.reservePct / 100); invest = r2(savings - reserveAdd); }
   else { reserveAdd = savings; invest = 0; }
-  const short = r2(Math.min(state.settings.shortTerm, invest));
+  const shortBudget = m && typeof m.shortTerm === 'number' ? m.shortTerm : state.settings.shortTerm;
+  const short = r2(Math.min(shortBudget, invest));
   return {ym, items, total, paid, remaining: r2(total - paid), paidCount: items.filter(i => i.paid).length,
     income, savings, phase, reserveAdd, invest, short, main: r2(invest - short)};
 }
@@ -378,6 +381,7 @@ function viewChecklist() {
     ${prow ? `<div class="row"><span>เงินสำรองสะสมสิ้นเดือน</span><b>${baht(prow.reserve)}</b></div>` : ''}
     <div class="btn-row">
       <button type="button" class="btn line" data-action="income-edit">ปรับรายได้เดือนนี้</button>
+      <button type="button" class="btn line" data-action="short-edit">ปรับงบเล่นสั้นเดือนนี้</button>
       ${state.monthList.length > 1 ? '<button type="button" class="btn danger" data-action="month-del">ลบเดือนนี้</button>' : ''}
     </div>
   </div>`;
@@ -537,6 +541,19 @@ function openIncomeEdit() {
     const raw = String(fd.get('v')).trim(), mm = ensureMonth(ym);
     if (!raw) delete mm.income;
     else { const v = parseNum(raw); if (isNaN(v)) { toast('กรอกจำนวนเงินให้ถูกต้อง'); return false; } mm.income = v; }
+    commit('บันทึกแล้ว');
+  });
+}
+function openShortEdit() {
+  const ym = curMonth(), m = state.months[ym];
+  openModal(`<h3>งบบัญชีเล่นสั้น ${fmtMonth(ym)}</h3><form>
+    <div class="field"><label class="lbl">เว้นว่าง = ใช้ค่าเริ่มต้น (${fmt(state.settings.shortTerm)}) · ใส่ 0 = ไม่ลงเล่นสั้น ลงพอร์ตหลักทั้งหมด</label>
+    <input name="v" inputmode="decimal" value="${m && typeof m.shortTerm === 'number' ? m.shortTerm : ''}"></div>
+    <div class="btn-row"><button type="button" class="btn line" data-action="close-modal">ยกเลิก</button><button type="submit" class="btn">บันทึก</button></div></form>`,
+  fd => {
+    const raw = String(fd.get('v')).trim(), mm = ensureMonth(ym);
+    if (!raw) delete mm.shortTerm;
+    else { const v = parseNum(raw); if (isNaN(v) || v < 0) { toast('กรอกจำนวนเงินให้ถูกต้อง'); return false; } mm.shortTerm = v; }
     commit('บันทึกแล้ว');
   });
 }
@@ -709,6 +726,7 @@ const actions = {
     state.monthList = state.monthList.filter(m => m !== ym); delete state.months[ym]; state.ui.month = null; commit('ลบเดือนแล้ว');
   },
   'income-edit': () => openIncomeEdit(),
+  'short-edit': () => openShortEdit(),
   'item-add': () => openItemModal(curMonth(), null),
   'item-edit': t => openItemModal(curMonth(), t.dataset.key),
   'item-del': t => {
