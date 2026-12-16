@@ -131,6 +131,25 @@ td small{display:block;color:var(--muted);font-size:11px}
 .nav .ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .nav button.active{color:var(--ink);font-weight:650}
 .nav button.active .ico{background:var(--primary-soft)}
+
+/* overview */
+.stack{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--fill);margin:14px 0 10px}
+.stack i{display:block;height:100%;border-right:1px solid var(--card)}
+.s-a{background:var(--text)}.s-b{background:var(--primary)}.s-c{background:var(--muted)}
+.sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px}
+.goal{padding:10px 0;border-top:1px solid var(--line)}
+.goal:first-of-type{border-top:0;padding-top:0}
+.chart{display:block;width:100%;height:auto;margin-top:4px}
+.ch-grid{stroke:var(--line);stroke-width:1}
+.ch-t{fill:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.ch-now{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.ch-goal{stroke:var(--muted);stroke-width:1;stroke-dasharray:5 4}
+.ch-line{fill:none;stroke:var(--text);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ch-line.main{stroke:var(--primary)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:0;border-top:2px solid var(--text);vertical-align:middle;margin-right:6px}
+.legend .lg-m{border-color:var(--primary)}
+.legend .lg-g{border-top:1px dashed var(--muted)}
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,6px);z-index:60;
   background:#18181B;color:#FAFAFA;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -148,6 +167,7 @@ ul.tips{padding-left:20px;margin:6px 0;font-size:14px;color:var(--muted)}
 <nav class="nav" aria-label="เมนูหลัก">
   <div class="nav-in">
     <button type="button" data-page="checklist"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg></span>เช็คลิสต์</button>
+    <button type="button" data-page="overview"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/></svg></span>ภาพรวม</button>
     <button type="button" data-page="plan"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></span>ตารางแผน</button>
     <button type="button" data-page="settings" aria-label="ตั้งค่าและสำรองข้อมูล"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>ตั้งค่า</button>
   </div>
@@ -202,7 +222,7 @@ function defaultState() {
   ];
   return {
     version: 1,
-    settings: {netIncome: 49125, startMonth: '2026-12', startReserve: 91146.43, shortTerm: 1000, stockStart: 0, stockGoal: 1000000},
+    settings: {netIncome: 49125, startMonth: '2026-12', startReserve: 91146.43, shortTerm: 1000, stockStart: 0, stockGoal: 1000000, shortStart: 0},
     phases: [
       {id: uid(), name: 'ระยะที่ 1: สร้างเงินสำรองให้ทะลุ 150,000', from: '2026-12', to: '2027-06', reservePct: 70, target: 150000},
       {id: uid(), name: 'ระยะที่ 2: สู่เงินสำรอง 300,000', from: '2027-07', to: null, reservePct: 70, target: 300000}
@@ -222,7 +242,8 @@ function sanitize(o) {
   out.settings = {
     netIncome: num(s.netIncome, d.settings.netIncome), startMonth: mon(s.startMonth, d.settings.startMonth),
     startReserve: num(s.startReserve, d.settings.startReserve),     shortTerm: num(s.shortTerm, d.settings.shortTerm),
-        stockStart: num(s.stockStart, d.settings.stockStart), stockGoal: num(s.stockGoal, d.settings.stockGoal)
+        stockStart: num(s.stockStart, d.settings.stockStart), stockGoal: num(s.stockGoal, d.settings.stockGoal),
+    shortStart: num(s.shortStart, d.settings.shortStart)
   };
   out.phases = (Array.isArray(o.phases) && o.phases.length ? o.phases : d.phases).map(p => ({
     id: String(p.id || uid()), name: String(p.name || 'ระยะ'), from: mon(p.from, out.settings.startMonth),
@@ -331,6 +352,26 @@ function buildStockPlan() {
   return {goal, current, hit, start: state.settings.stockStart};
 }
 
+// สินทรัพย์รวมรายเดือน (เงินสำรอง + พอร์ตหลัก + บัญชีเล่นสั้น) ใช้ทำหน้าภาพรวมและกราฟ
+function buildAssets() {
+  const s = state.settings, nm = nowMonth(), minEnd = addMonths(nm, 12);
+  let ym = s.startMonth, reserve = s.startReserve, main = s.stockStart, short = s.shortStart;
+  const start = {ym: addMonths(ym, -1), reserve, main, short, total: r2(reserve + main + short), add: 0};
+  const rows = [];
+  let current = start, hit = null;
+  for (let i = 0; i < 360; i++) {
+    const st = monthStats(ym);
+    reserve = r2(reserve + st.reserveAdd); main = r2(main + st.main); short = r2(short + st.short);
+    const row = {ym, reserve, main, short, total: r2(reserve + main + short), add: r2(st.reserveAdd + st.main + st.short)};
+    rows.push(row);
+    if (ym < nm) current = row;
+    if (!hit && main >= s.stockGoal) hit = row;
+    if (hit && ym >= minEnd) break;
+    ym = addMonths(ym, 1);
+  }
+  return {start, rows, current, hit, thisMonth: rows.find(r => r.ym === nm) || null};
+}
+
 /* ============ UI helpers ============ */
 let ui = {page: 'checklist', filter: 'all'};
 let toastTimer;
@@ -364,7 +405,7 @@ function render() {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   const y = window.scrollY;
-  $('#view').innerHTML = ui.page === 'checklist' ? viewChecklist() : ui.page === 'plan' ? viewPlan() : viewSettings();
+  $('#view').innerHTML = ui.page === 'checklist' ? viewChecklist() : ui.page === 'overview' ? viewOverview() : ui.page === 'plan' ? viewPlan() : viewSettings();
   window.scrollTo(0, y);
 }
 
@@ -477,6 +518,63 @@ function stockCard() {
   </div>`;
 }
 
+const fmtK = n => n >= 1e6 ? +(n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? +(n / 1e3).toFixed(1) + 'K' : String(n);
+const niceMax = v => { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; };
+
+function assetChart(a, goal, nm) {
+  const pts = [a.start, ...a.rows], n = pts.length;
+  const W = Math.max(280, Math.min(600, ($('#view').clientWidth || 340) - 34)), H = 210;
+  const L = 40, R = 8, T = 10, B = 24, pw = W - L - R, ph = H - T - B;
+  const top = niceMax(Math.max(goal, ...pts.map(p => p.total)));
+  const X = i => L + (n > 1 ? i / (n - 1) * pw : 0), Y = v => T + ph - Math.max(0, Math.min(1, v / top)) * ph;
+  const line = k => pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p[k]).toFixed(1)).join('');
+  const grid = [0, .5, 1].map(f => `<line class="ch-grid" x1="${L}" x2="${W - R}" y1="${Y(top * f)}" y2="${Y(top * f)}"/><text class="ch-t" x="${L - 6}" y="${Y(top * f) + 3}" text-anchor="end">${fmtK(top * f)}</text>`).join('');
+  const step = Math.max(1, Math.ceil(n / 5));
+  const xl = pts.map((p, i) => i % step === 0 ? `<text class="ch-t" x="${X(i)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : 'middle'}">${fmtMonth(p.ym)}</text>` : '').join('');
+  const ni = pts.findIndex(p => p.ym === nm);
+  const now = ni > 0 ? `<line class="ch-now" x1="${X(ni)}" x2="${X(ni)}" y1="${T}" y2="${T + ph}"/><text class="ch-t" x="${X(ni) + 4}" y="${T + 9}">ตอนนี้</text>` : '';
+  const g = goal > 0 ? `<line class="ch-goal" x1="${L}" x2="${W - R}" y1="${Y(goal)}" y2="${Y(goal)}"/>` : '';
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟสินทรัพย์รวมและพอร์ตลงทุนหลักตามแผน">
+    ${grid}${g}${now}<path class="ch-line" d="${line('total')}"/><path class="ch-line main" d="${line('main')}"/>${xl}</svg>`;
+}
+
+function viewOverview() {
+  const s = state.settings, a = buildAssets(), cur = a.current, nm = nowMonth(), plan = buildPlan();
+  const last = a.rows[a.rows.length - 1];
+  const parts = [['เงินสำรอง (BIL + บัญชีไทย)', cur.reserve, 'a'], ['พอร์ตลงทุนหลัก (SGOV)', cur.main, 'b'], ['บัญชีเล่นสั้น', cur.short, 'c']];
+  const tot = cur.total > 0 ? cur.total : 1;
+  const stack = parts.map(([, v, c]) => `<i class="s-${c}" style="width:${Math.max(0, v) / tot * 100}%"></i>`).join('');
+  const comp = parts.map(([t, v, c]) => `<div class="row"><span><span class="sw s-${c}"></span>${t}</span><b>${baht(v)} <span class="muted">${Math.round(Math.max(0, v) / tot * 100)}%</span></b></div>`).join('');
+  const goal = (name, now, target, hitRow) => {
+    const reached = now >= target;
+    return `<div class="goal"><div class="row"><span>${name}</span><b>${Math.round(pct(now, target))}%</b></div>
+      <div class="bar thin"><i style="width:${pct(now, target)}%"></i></div>
+      <div class="row"><span class="muted">${baht(now)} จาก ${baht(target)}</span>${reached ? '<span class="tag ok">ถึงเป้าแล้ว</span>' : hitRow ? `<span class="muted">ประมาณ ${fmtMonth(hitRow.ym)}</span>` : '<span class="muted">ยังไม่ถึงในแผน</span>'}</div></div>`;
+  };
+  const goals = state.phases.map(p => goal('เงินสำรอง ' + fmt(p.target), cur.reserve, p.target, a.rows.find(r => r.reserve >= p.target))).join('')
+    + goal('พอร์ตลงทุนหลัก ' + fmt(s.stockGoal), cur.main, s.stockGoal, a.hit);
+  return `
+  <div class="top"><div><h1>ภาพรวมสินทรัพย์</h1><small>รวมเงินสำรอง พอร์ตหลัก และบัญชีเล่นสั้นตามแผน</small></div></div>
+  <div class="card">
+    <div class="muted">สินทรัพย์รวม ${cur.ym && cur.ym >= s.startMonth ? 'สิ้นเดือน ' + fmtMonth(cur.ym) : 'ตอนเริ่มแผน'}</div>
+    <div class="big">${baht(cur.total)}</div>
+    ${a.thisMonth ? `<div class="row"><span class="muted">เดือนนี้เพิ่มอีกตามแผน</span><b class="${a.thisMonth.add < 0 ? 'bad' : ''}">${a.thisMonth.add >= 0 ? '+' : ''}${baht(a.thisMonth.add)}</b></div>` : ''}
+    <div class="stack">${stack}</div>
+    ${comp}
+    <div class="muted" style="margin-top:6px">ตัวเลขคำนวณจากแผน ไม่ใช่ยอดจริงในบัญชี</div>
+  </div>
+  <div class="card">
+    <h2>การเติบโตตามแผน</h2>
+    ${assetChart(a, s.stockGoal, nm)}
+    <div class="legend"><span><i class="lg-t"></i>สินทรัพย์รวม</span><span><i class="lg-m"></i>พอร์ตลงทุนหลัก</span><span><i class="lg-g"></i>เป้าพอร์ตหลัก</span></div>
+    <div class="row" style="margin-top:8px"><span class="muted">สิ้นช่วงที่คำนวณ (${fmtMonth(last.ym)})</span><b>${baht(last.total)}</b></div>
+  </div>
+  <div class="card">
+    <h2>เป้าหมายทั้งหมด</h2>
+    ${goals}
+  </div>`;
+}
+
 function viewPlan() {
   const rows = buildPlan(), nm = nowMonth(), ps = state.phases;
   const final = ps[ps.length - 1];
@@ -577,6 +675,7 @@ function viewSettings() {
     <div class="field"><label class="lbl">งบบัญชีเล่นสั้นต่อเดือน (฿) — หักจากฝั่งลงทุน ไม่กระทบเงินสำรอง</label><input inputmode="decimal" data-set="shortTerm" value="${s.shortTerm}"></div>
     <div class="field"><label class="lbl">ยอดพอร์ตลงทุนหลักตอนเริ่มแผน (฿) — ใส่เงินในหุ้นปัจจุบัน</label><input inputmode="decimal" data-set="stockStart" value="${s.stockStart}"></div>
     <div class="field"><label class="lbl">เป้าหมายพอร์ตลงทุนหลัก (฿)</label><input inputmode="decimal" data-set="stockGoal" value="${s.stockGoal}"></div>
+    <div class="field"><label class="lbl">ยอดบัญชีเล่นสั้นตอนเริ่มแผน (฿) — ใช้คำนวณสินทรัพย์รวมในหน้าภาพรวม</label><input inputmode="decimal" data-set="shortStart" value="${s.shortStart}"></div>
   </div>
   <div class="card"><h2>ระยะของแผน</h2>${phases}
     <button type="button" class="btn sec full" data-action="ph-add">＋ เพิ่มระยะ</button></div>
