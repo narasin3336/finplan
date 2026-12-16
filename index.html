@@ -224,10 +224,11 @@ function sanitize(o) {
     out.months[k] = {
       oneOff: (Array.isArray(m.oneOff) ? m.oneOff : []).map(x => ({id: String(x.id || uid()), name: String(x.name || 'รายการ'), amount: num(x.amount, 0)})),
       paid: m.paid && typeof m.paid === 'object' ? m.paid : {},
+      sent: m.sent && typeof m.sent === 'object' ? m.sent : {},
       overrides: m.overrides && typeof m.overrides === 'object' ? m.overrides : {}
     };
     if (m.income != null && m.income !== '' && Number.isFinite(+m.income)) out.months[k].income = +m.income;
-        if (m.shortTerm != null && m.shortTerm !== '' && Number.isFinite(+m.shortTerm)) out.months[k].shortTerm = Math.max(0, +m.shortTerm);
+    if (m.shortTerm != null && m.shortTerm !== '' && Number.isFinite(+m.shortTerm)) out.months[k].shortTerm = Math.max(0, +m.shortTerm);
   });
   const list = new Set((Array.isArray(o.monthList) ? o.monthList : []).filter(m => MRE.test(m)));
   Object.keys(out.months).forEach(k => list.add(k));
@@ -352,6 +353,35 @@ function render() {
   window.scrollTo(0, y);
 }
 
+function transferPlan(st) {
+  if (st.reserveAdd < 0) return [];
+  const bil = r2(st.reserveAdd * 0.7);
+  return [
+    {key: 'bil', icon: '🛡️', name: 'BIL', sub: 'เงินสำรอง 70%', amount: bil},
+    {key: 'th', icon: '🏦', name: 'เงินสดบัญชีไทย', sub: 'เงินสำรอง 30%', amount: r2(st.reserveAdd - bil)},
+    {key: 'sgov', icon: '📈', name: 'SGOV (พอร์ตลงทุนหลัก)', sub: 'เงินลงทุน', amount: st.main},
+    {key: 'short', icon: '⚡', name: 'บัญชีเล่นสั้น', sub: 'เงินลงทุน', amount: st.short}
+  ].filter(t => t.amount > 0);
+}
+function transferCard(st) {
+  const sent = (state.months[st.ym] || {}).sent || {};
+  const list = transferPlan(st);
+  if (!list.length) return `<div class="card"><h2>💸 โอนเงินเดือนนี้</h2>
+    <div class="muted">${st.savings < 0 ? 'เดือนนี้เงินไม่พอจ่ายรายการทั้งหมด ไม่ต้องโอนเข้าเงินสำรอง/ลงทุน' : 'เดือนนี้ไม่มียอดต้องโอน'}</div></div>`;
+  const total = r2(list.reduce((a, t) => a + t.amount, 0));
+  const n = list.filter(t => sent[t.key]).length;
+  const rows = list.map(t => `<div class="item ${sent[t.key] ? 'paid' : ''}">
+    <button type="button" class="chk" data-action="tx-toggle" data-key="${t.key}" role="checkbox" aria-checked="${!!sent[t.key]}">
+      <span class="box">✓</span>
+      <span class="txt"><b>${t.icon} โอนเข้า ${esc(t.name)}</b><small>${t.sub} · ${sent[t.key] ? 'โอนแล้ว' : 'ยังไม่โอน'}</small></span>
+      <span class="amt">${fmt(t.amount)}</span>
+    </button></div>`).join('');
+  return `<div class="card"><h2>💸 โอนเงินเดือนนี้ — รวม ${baht(total)}</h2>
+    <div class="muted">หลังจ่ายรายการด้านล่างครบ ให้โอนตามนี้ · โอนแล้ว ${n}/${list.length}</div>
+    ${n === list.length ? '<div class="tag ok">🎉 โอนครบแล้ว</div>' : ''}
+    <div style="margin-top:8px">${rows}</div></div>`;
+}
+
 function viewChecklist() {
   const ym = curMonth(), st = monthStats(ym);
   const plan = buildPlan(), prow = plan.find(r => r.ym === ym);
@@ -376,6 +406,8 @@ function viewChecklist() {
     ${done ? '<div class="tag ok">🎉 จ่ายครบทุกรายการแล้ว</div>' : ''}
   </div>
 
+  ${transferCard(st)}
+
   <div class="chips" role="group" aria-label="กรองรายการ">
     ${[['all', 'ทั้งหมด'], ['unpaid', 'ยังไม่จ่าย'], ['paid', 'จ่ายแล้ว']].map(([k, t]) =>
       `<button type="button" class="chip ${ui.filter === k ? 'on' : ''}" data-action="filter" data-v="${k}">${t}</button>`).join('')}
@@ -396,11 +428,7 @@ function viewChecklist() {
     <hr style="border:0;border-top:1px solid var(--line)">
     <div class="muted">${esc(st.phase.name)} · สำรอง ${st.phase.reservePct}% : ลงทุน ${100 - st.phase.reservePct}%</div>
     <div class="row"><span>🛡️ เข้าเงินสำรอง</span><b>${baht(st.reserveAdd)}</b></div>
-    <div class="muted">(${reserveSplit(st.reserveAdd)})</div>
     <div class="row"><span>📈 ฝั่งลงทุน</span><b>${baht(st.invest)}</b></div>
-    <div class="muted">(เงินลงทุนเก็บที่ SGOV เป็นหลัก)</div>
-    <div class="row"><span style="padding-left:18px" class="muted">└ บัญชีเล่นสั้น</span><b>${baht(st.short)}</b></div>
-    <div class="row"><span style="padding-left:18px" class="muted">└ พอร์ตลงทุนหลัก</span><b>${baht(st.main)}</b></div>
     ${prow ? `<div class="row"><span>เงินสำรองสะสมสิ้นเดือน</span><b>${baht(prow.reserve)}</b></div>` : ''}
     <div class="btn-row">
       <button type="button" class="btn line" data-action="income-edit">ปรับรายได้เดือนนี้</button>
@@ -760,6 +788,12 @@ const actions = {
   'toggle': t => {
     const m = ensureMonth(curMonth()), k = t.dataset.key;
     if (m.paid[k]) delete m.paid[k]; else m.paid[k] = true;
+    commit();
+  },
+  'tx-toggle': t => {
+    const m = ensureMonth(curMonth()), k = t.dataset.key;
+    m.sent = m.sent || {};
+    if (m.sent[k]) delete m.sent[k]; else m.sent[k] = true;
     commit();
   },
   'month-prev': () => { const i = state.monthList.indexOf(curMonth()); if (i > 0) { state.ui.month = state.monthList[i - 1]; commit(); } },
