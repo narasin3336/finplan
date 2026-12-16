@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f6fed">
+<meta name="theme-color" content="#FAF9F6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="แผนการเงิน">
@@ -12,114 +12,126 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#f3f5fa;--card:#fff;--text:#1c2333;--muted:#68728a;--line:#e3e7ef;
-  --primary:#2f6fed;--primary-soft:#e6eefd;--ok:#14a05a;--ok-soft:#e2f5ea;
-  --warn:#d98a06;--danger:#d93a3a;--danger-soft:#fdeaea;--r:16px;
-  --shadow:0 1px 3px rgba(20,30,60,.08);
+  --bg:#FAF9F6;--card:#FFFFFF;--text:#18181B;--muted:#71717A;--line:#E4E4E7;--fill:#F4F4F5;
+  --primary:#C2410C;--primary-soft:#FFF1E8;--ink:#C2410C;
+  --ok:#166534;--ok-soft:#ECFDF3;--warn:#B45309;--danger:#B91C1C;--danger-soft:#FEF2F2;
+  --r:10px;--ease:150ms ease;
 }
 @media (prefers-color-scheme:dark){
-  :root{--bg:#10141d;--card:#1a2030;--text:#eaeef8;--muted:#9aa5bf;--line:#2a3247;
-    --primary:#6b9bff;--primary-soft:#22305a;--ok:#3ec27f;--ok-soft:#173526;
-    --warn:#f0b13a;--danger:#ff6b6b;--danger-soft:#3a1d1f;--shadow:none}
-  .btn,.icon.add,.chip.on,.seg button.on{color:#0b1020}
+  :root{--bg:#0E0E10;--card:#17171A;--text:#F4F4F5;--muted:#A1A1AA;--line:#2A2A2E;--fill:#202024;
+    --primary:#C2410C;--primary-soft:#2A1A12;--ink:#FB923C;
+    --ok:#4ADE80;--ok-soft:#14261B;--warn:#FBBF24;--danger:#F87171;--danger-soft:#2A1818}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);overflow-x:hidden;
-  font:16px/1.5 "Noto Sans Thai","Leelawadee UI","Sarabun",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  font:16px/1.55 "Noto Sans Thai","Leelawadee UI","Sarabun",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation}
+button{cursor:pointer;border:0;background:none;min-height:44px;touch-action:manipulation;
+  transition:background-color var(--ease),color var(--ease),border-color var(--ease),opacity var(--ease)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 input,select{font-size:16px;min-height:44px;width:100%;padding:8px 12px;border:1px solid var(--line);
-  border-radius:12px;background:var(--card);color:var(--text)}
-h1,h2,h3{margin:0}
-.app{max-width:640px;margin:0 auto;padding:12px 12px calc(88px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 10px}
-.top h1{font-size:20px}
-.top small{color:var(--muted)}
-.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
-.card h2{font-size:17px;margin-bottom:8px}
-.muted{color:var(--muted);font-size:14px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
-.row b{font-variant-numeric:tabular-nums}
-.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+  border-radius:8px;background:var(--card);color:var(--text);transition:border-color var(--ease),box-shadow var(--ease)}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+.app{max-width:640px;margin:0 auto;padding:20px 16px calc(88px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 0 16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.top h1{font-size:24px;font-weight:650;line-height:1.25}
+.top small{color:var(--muted);font-size:13px}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+.card h2{font-size:15px;font-weight:650;margin-bottom:10px}
+.muted{color:var(--muted);font-size:13.5px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:5px 0}
+.row b{font-variant-numeric:tabular-nums;font-weight:600}
+.big{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
 .ok{color:var(--ok)}.bad{color:var(--danger)}.warn{color:var(--warn)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;
-  border-radius:12px;background:var(--primary);color:#fff;font-weight:600;text-align:center}
-.btn.sec{background:var(--primary-soft);color:var(--primary)}
+  border-radius:8px;background:var(--primary);color:#fff;font-weight:600;text-align:center}
+.btn:hover{background:#9A3412}
+.btn.sec{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btn.sec:hover{background:var(--fill)}
 .btn.line{background:transparent;border:1px solid var(--line);color:var(--text)}
-.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.line:hover{background:var(--fill)}
+.btn.danger{background:transparent;border:1px solid var(--line);color:var(--danger)}
+.btn.danger:hover{background:var(--danger-soft)}
 .btn.full{width:100%}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .btn-row>*{flex:1 1 140px}
 .file-btn{position:relative;overflow:hidden}
 .file-btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 
 /* month bar */
-.monthbar{display:flex;gap:6px;align-items:center;margin-bottom:12px}
+.monthbar{display:flex;gap:6px;align-items:center;margin-bottom:16px}
 .monthbar select{flex:1;font-weight:600;text-align:center;text-align-last:center}
-.icon{width:44px;min-width:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:20px;line-height:1}
+.icon{width:44px;min-width:44px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:20px;line-height:1}
+.icon:hover{background:var(--fill)}
 .icon.add{background:var(--primary);color:#fff;border-color:var(--primary)}
+.icon.add:hover{background:#9A3412}
 
 /* progress */
-.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--ok));border-radius:99px;transition:width .25s}
-.bar.thin{height:8px;margin:6px 0}
-.chips{display:flex;gap:6px;margin:4px 0 10px}
-.chip{flex:1;min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600}
-.chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
-.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--primary-soft);color:var(--primary);font-weight:600}
+.bar{height:6px;background:var(--fill);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar>i{display:block;height:100%;background:var(--text);border-radius:99px;transition:width .25s}
+.bar.thin{height:4px;margin:8px 0}
+.chips{display:flex;gap:6px;margin:16px 0 12px}
+.chip{flex:1;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;color:var(--muted)}
+.chip:hover{background:var(--fill)}
+.chip.on{background:var(--primary-soft);color:var(--ink);border-color:var(--primary);font-weight:600}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;background:var(--fill);color:var(--text);font-weight:600}
 .tag.ok{background:var(--ok-soft);color:var(--ok)}
 
 /* checklist */
-.item{display:flex;align-items:stretch;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
-.item .chk{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px;min-height:60px;text-align:left}
-.box{flex:0 0 32px;width:32px;height:32px;border-radius:10px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center;color:transparent;font-weight:800;font-size:18px}
-.item.paid .box{background:var(--ok);border-color:var(--ok);color:#fff}
+.item{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:6px;overflow:hidden;transition:background-color var(--ease)}
+.item .chk{flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:8px 12px;min-height:60px;text-align:left}
+.item .chk:hover{background:var(--fill)}
+.box{flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--muted);display:flex;align-items:center;justify-content:center;color:transparent;font-weight:700;font-size:14px;transition:background-color var(--ease),border-color var(--ease)}
+.item.paid .box{background:var(--text);border-color:var(--text);color:var(--card)}
 .item .txt{flex:1;min-width:0;display:flex;flex-direction:column}
-.item .txt b{font-weight:600;overflow-wrap:anywhere}
+.item .txt b{font-weight:550;overflow-wrap:anywhere}
 .item .txt small{color:var(--muted);font-size:12px}
 .item.paid .txt b{text-decoration:line-through;color:var(--muted)}
-.item .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.item.paid .amt{color:var(--ok)}
-.item .edit{flex:0 0 48px;border-left:1px solid var(--line);color:var(--muted);font-size:18px}
+.item .amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.item.paid .amt{color:var(--muted)}
+.item .edit{flex:0 0 48px;border-left:1px solid var(--line);color:var(--muted);font-size:16px}
+.item .edit:hover{background:var(--fill);color:var(--text)}
 
 /* plan */
-.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:12px}
-.seg button{flex:1;border-radius:9px;font-weight:600}
-.seg button.on{background:var(--primary);color:#fff}
+.seg{display:flex;background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:3px;margin:16px 0 12px}
+.seg button{flex:1;min-height:38px;border-radius:6px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--line)}
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:var(--r);background:var(--card);margin-bottom:12px}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:640px;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th{background:var(--primary-soft);color:var(--primary);font-size:13px;position:sticky;top:0}
+th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--fill);color:var(--muted);font-size:12px;font-weight:600;position:sticky;top:0}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;border-right:1px solid var(--line)}
-th:first-child{background:var(--primary-soft)}
-tr.phase td{background:var(--primary-soft);color:var(--primary);font-weight:700;text-align:left;position:static}
-tr.now td{background:#fff7dd}
-tr.now td:first-child{background:#fff7dd}
-@media (prefers-color-scheme:dark){tr.now td,tr.now td:first-child{background:#3a3115}}
+th:first-child{background:var(--fill)}
+tr.phase td{background:var(--fill);color:var(--text);font-weight:650;text-align:left;position:static}
+tr.now td,tr.now td:first-child{background:var(--primary-soft)}
 td small{display:block;color:var(--muted);font-size:11px}
-.mcard{padding:12px 14px}
-.mcard .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
-.mcard .head b{font-size:17px}
-.phasehead{margin:16px 4px 8px;font-weight:700;color:var(--primary)}
+.mcard{padding:14px 16px}
+.mcard .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.mcard .head b{font-size:16px;font-weight:650}
+.phasehead{margin:24px 0 8px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;font-weight:650;color:var(--muted)}
 
 /* forms / modal */
-.field{margin-bottom:12px}
-.field label.lbl{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
-.radio{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px}
-.radio input{width:22px;height:22px;min-height:0;flex:0 0 22px;margin:0}
-.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center}
+.field{margin-bottom:14px}
+.field label.lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.radio{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.radio input{width:20px;height:20px;min-height:0;flex:0 0 20px;margin:0;accent-color:var(--primary)}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(24,24,27,.45);display:none;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}
-.sheet{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
-.sheet h3{font-size:18px;margin-bottom:12px}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:12px 12px 0 0;border:1px solid var(--line);padding:20px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+.sheet h3{font-size:18px;font-weight:650;margin-bottom:14px}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .nav-in{max-width:640px;margin:0 auto;display:flex}
-.nav button{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;color:var(--muted);font-weight:600}
-.nav button span{font-size:22px;line-height:1.1}
-.nav button.active{color:var(--primary)}
-.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;
-  background:#1c2333;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}
+.nav button{position:relative;flex:1;min-height:54px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--muted);font-weight:500}
+.nav button:hover{color:var(--text)}
+.nav button::before{content:"";position:absolute;left:20%;right:20%;top:-1px;height:2px;background:transparent;transition:background-color var(--ease)}
+.nav button.active{color:var(--ink);font-weight:650}
+.nav button.active::before{background:var(--primary)}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,6px);z-index:60;
+  background:#18181B;color:#FAFAFA;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
 .list-item:last-child{border-bottom:0}
 .empty{text-align:center;color:var(--muted);padding:20px 0}
@@ -132,9 +144,9 @@ ul.tips{padding-left:20px;margin:6px 0;font-size:14px;color:var(--muted)}
 
 <nav class="nav" aria-label="เมนูหลัก">
   <div class="nav-in">
-    <button type="button" data-page="checklist"><span>✅</span>เช็คลิสต์</button>
-    <button type="button" data-page="plan"><span>📊</span>ตารางแผน</button>
-    <button type="button" data-page="settings"><span>⚙️</span>ตั้งค่า/สำรองข้อมูล</button>
+    <button type="button" data-page="checklist">เช็คลิสต์</button>
+    <button type="button" data-page="plan">ตารางแผน</button>
+    <button type="button" data-page="settings">ตั้งค่า / สำรองข้อมูล</button>
   </div>
 </nav>
 
@@ -366,19 +378,19 @@ function transferPlan(st) {
 function transferCard(st) {
   const sent = (state.months[st.ym] || {}).sent || {};
   const list = transferPlan(st);
-  if (!list.length) return `<div class="card"><h2>💸 โอนเงินเดือนนี้</h2>
+  if (!list.length) return `<div class="card"><h2>โอนเงินเดือนนี้</h2>
     <div class="muted">${st.savings < 0 ? 'เดือนนี้เงินไม่พอจ่ายรายการทั้งหมด ไม่ต้องโอนเข้าเงินสำรอง/ลงทุน' : 'เดือนนี้ไม่มียอดต้องโอน'}</div></div>`;
   const total = r2(list.reduce((a, t) => a + t.amount, 0));
   const n = list.filter(t => sent[t.key]).length;
   const rows = list.map(t => `<div class="item ${sent[t.key] ? 'paid' : ''}">
     <button type="button" class="chk" data-action="tx-toggle" data-key="${t.key}" role="checkbox" aria-checked="${!!sent[t.key]}">
       <span class="box">✓</span>
-      <span class="txt"><b>${t.icon} โอนเข้า ${esc(t.name)}</b><small>${t.sub} · ${sent[t.key] ? 'โอนแล้ว' : 'ยังไม่โอน'}</small></span>
+      <span class="txt"><b>โอนเข้า ${esc(t.name)}</b><small>${t.sub} · ${sent[t.key] ? 'โอนแล้ว' : 'ยังไม่โอน'}</small></span>
       <span class="amt">${fmt(t.amount)}</span>
     </button></div>`).join('');
-  return `<div class="card"><h2>💸 โอนเงินเดือนนี้ — รวม ${baht(total)}</h2>
+  return `<div class="card"><h2>โอนเงินเดือนนี้ — รวม ${baht(total)}</h2>
     <div class="muted">หลังจ่ายรายการด้านล่างครบ ให้โอนตามนี้ · โอนแล้ว ${n}/${list.length}</div>
-    ${n === list.length ? '<div class="tag ok">🎉 โอนครบแล้ว</div>' : ''}
+    ${n === list.length ? '<div class="tag ok">โอนครบแล้ว</div>' : ''}
     <div style="margin-top:8px">${rows}</div></div>`;
 }
 
@@ -403,7 +415,7 @@ function viewChecklist() {
     <div class="row"><span class="big ok">${fmt(st.paid)}</span><span class="big ${st.remaining > 0 ? 'warn' : 'ok'}">${fmt(st.remaining)}</span></div>
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}"><i style="width:${p}%"></i></div>
     <div class="row"><span class="muted">${st.paidCount}/${st.items.length} รายการ · ${Math.round(p)}%</span><span class="muted">รวม ${baht(st.total)}</span></div>
-    ${done ? '<div class="tag ok">🎉 จ่ายครบทุกรายการแล้ว</div>' : ''}
+    ${done ? '<div class="tag ok">จ่ายครบทุกรายการแล้ว</div>' : ''}
   </div>
 
   ${transferCard(st)}
@@ -427,8 +439,8 @@ function viewChecklist() {
     <div class="row"><span><b>เงินออมและลงทุนสุทธิ</b></span><b class="${st.savings < 0 ? 'bad' : 'ok'}">${baht(st.savings)}</b></div>
     <hr style="border:0;border-top:1px solid var(--line)">
     <div class="muted">${esc(st.phase.name)} · สำรอง ${st.phase.reservePct}% : ลงทุน ${100 - st.phase.reservePct}%</div>
-    <div class="row"><span>🛡️ เข้าเงินสำรอง</span><b>${baht(st.reserveAdd)}</b></div>
-    <div class="row"><span>📈 ฝั่งลงทุน</span><b>${baht(st.invest)}</b></div>
+    <div class="row">    <span>เข้าเงินสำรอง</span><b>${baht(st.reserveAdd)}</b></div>
+        <div class="row"><span>ฝั่งลงทุน</span><b>${baht(st.invest)}</b></div>
     ${prow ? `<div class="row"><span>เงินสำรองสะสมสิ้นเดือน</span><b>${baht(prow.reserve)}</b></div>` : ''}
     <div class="btn-row">
       <button type="button" class="btn line" data-action="income-edit">ปรับรายได้เดือนนี้</button>
@@ -452,12 +464,12 @@ function itemRow(i) {
 function stockCard() {
   const g = buildStockPlan();
   return `<div class="card">
-    <h2>🎯 เป้าหมายพอร์ตลงทุนหลัก ${baht(g.goal)}</h2>
+    <h2>เป้าหมายพอร์ตลงทุนหลัก ${baht(g.goal)}</h2>
     <div class="muted">นับเฉพาะพอร์ตลงทุนหลัก (ไม่รวมบัญชีเล่นสั้น) · เริ่มต้น ${baht(g.start)}</div>
     <div class="row"><span>ตอนนี้</span><b>${baht(g.current)} (${Math.round(pct(g.current, g.goal))}%)</b></div>
     <div class="bar"><i style="width:${pct(g.current, g.goal)}%"></i></div>
     <div class="row"><span>ขาดอีก</span><b>${baht(Math.max(0, r2(g.goal - g.current)))}</b></div>
-    <div>${g.hit ? `<span class="tag ok">🎯 ถึงเป้าหมายประมาณ ${fmtMonth(g.hit.ym)}</span>` : '<span class="tag">ยังไม่ถึงเป้าหมายภายใน 30 ปี</span>'}</div>
+    <div>${g.hit ? `<span class="tag ok">ถึงเป้าหมายประมาณ ${fmtMonth(g.hit.ym)}</span>` : '<span class="tag">ยังไม่ถึงเป้าหมายภายใน 30 ปี</span>'}</div>
     <div class="muted">คาดการณ์จากเงินลงทุนพอร์ตหลักรายเดือนตามแผน ยังไม่รวมผลตอบแทน</div>
   </div>`;
 }
@@ -481,7 +493,7 @@ function viewPlan() {
       <div class="row"><span>สะสมสิ้นระยะ</span><b>${end ? baht(end.reserve) : '-'}</b></div>
       <div class="row"><span>ตอนนี้</span><b>${baht(curReserve)} (${Math.round(pct(curReserve, p.target))}%)</b></div>
       <div class="bar thin"><i style="width:${pct(curReserve, p.target)}%"></i></div>
-      <div>${hit ? `<span class="tag ok">🎯 ถึงเป้าหมายประมาณ ${fmtMonth(hit.ym)}</span>` : '<span class="tag">ยังไม่ถึงเป้าหมายในแผน</span>'}</div>
+      <div>${hit ? `<span class="tag ok">ถึงเป้าหมายประมาณ ${fmtMonth(hit.ym)}</span>` : '<span class="tag">ยังไม่ถึงเป้าหมายในแผน</span>'}</div>
     </div>`;
   }).join('');
 
@@ -503,12 +515,12 @@ function viewPlan() {
       if (r.phase.id !== last) { last = r.phase.id; body += `<div class="phasehead">${esc(r.phase.name)}</div>`; }
       const hit = r.reserve >= r.phase.target && (rows.find(x => x.reserve >= r.phase.target) === r);
       body += `<div class="card mcard">
-        <div class="head"><b>${fmtMonthFull(r.ym)}</b><span>${r.ym === nm ? '<span class="tag">เดือนนี้</span> ' : ''}${hit ? '<span class="tag ok">🎯 ถึงเป้า</span>' : ''}</span></div>
+        <div class="head"><b>${fmtMonthFull(r.ym)}</b><span>${r.ym === nm ? '<span class="tag">เดือนนี้</span> ' : ''}${hit ? '<span class="tag ok">ถึงเป้า</span>' : ''}</span></div>
         <div class="row"><span class="muted">รายจ่ายและกันสำรอง</span><b>${baht(r.total)}</b></div>
         <div class="row"><span class="muted">ออม/ลงทุนสุทธิ</span><b class="${r.savings < 0 ? 'bad' : ''}">${baht(r.savings)}</b></div>
-        <div class="row"><span>🛡️ เข้าเงินสำรอง (${r.phase.reservePct}%)</span><b>${baht(r.reserveAdd)}</b></div>
+        <div class="row"><span>เข้าเงินสำรอง (${r.phase.reservePct}%)</span><b>${baht(r.reserveAdd)}</b></div>
         <div class="muted">(${reserveSplit(r.reserveAdd)})</div>
-        <div class="row"><span>📈 ฝั่งลงทุน (${100 - r.phase.reservePct}%)</span><b>${baht(r.invest)}</b></div>
+        <div class="row"><span>ฝั่งลงทุน (${100 - r.phase.reservePct}%)</span><b>${baht(r.invest)}</b></div>
         <div class="row"><span class="muted" style="padding-left:18px">└ เล่นสั้น ${fmt(r.short)} · พอร์ตหลัก ${fmt(r.main)}</span></div>
         <div class="row"><span>เงินสำรองสะสม</span><b>${baht(r.reserve)}</b></div>
         <div class="bar thin"><i style="width:${pct(r.reserve, r.phase.target)}%"></i></div>
@@ -554,7 +566,7 @@ function viewSettings() {
   const recTotal = r2(state.recurring.filter(r => !r.end).reduce((a, r) => a + r.amount, 0));
   return `
   <div class="top"><div><h1>ตั้งค่า / สำรองข้อมูล</h1><small>ข้อมูลทั้งหมดอยู่ในเครื่องของคุณ</small></div></div>
-  ${deferredPrompt ? '<button type="button" class="btn full" style="margin-bottom:12px" data-action="install">📲 ติดตั้งแอพลงหน้าจอหลัก</button>' : ''}
+  ${deferredPrompt ? '<button type="button" class="btn full" style="margin-bottom:12px" data-action="install">ติดตั้งแอพลงหน้าจอหลัก</button>' : ''}
   <div class="card"><h2>ค่าพื้นฐาน</h2>
     <div class="field"><label class="lbl">รายได้สุทธิต่อเดือน (฿)</label><input inputmode="decimal" data-set="netIncome" value="${s.netIncome}"></div>
     <div class="field"><label class="lbl">เดือนเริ่มต้นของแผน</label><input type="month" data-set="startMonth" value="${s.startMonth}" placeholder="2026-12"></div>
